@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 // A separate catalogue so re-scanning, clearing Lab snapshots and hiding a source
 // can never replace the built-in library or the physics of an earlier import.

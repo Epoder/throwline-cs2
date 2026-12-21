@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SteamCMD is optional. Only downloads requested public CS2 items via Steam's anonymous client.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');

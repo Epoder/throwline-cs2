@@ -7,5 +7,6 @@ desktop/
 *.pem
 *.key
 *.zip
+!site/throwline-free.zip
 tests/*.png
 /private-*/

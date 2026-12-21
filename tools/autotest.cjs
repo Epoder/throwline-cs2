@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Node 24+. Build a private, file:// Guide Lab from a Steam library. No network or Steam account needed.
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
@@ -67,7 +68,7 @@ function runner(){
   }
   save('results.json',JSON.stringify({total,added,skipped,report},null,2));
   save('selection.js','window.localSelection='+JSON.stringify({records,report,total,added,skipped})+';\n');
-  for(const file of fs.readdirSync(src).filter(n=>/^(?:lab[\w-]*\.(?:css|js)|mark\.svg|fzstd\.js)$/.test(n)))
+  for(const file of fs.readdirSync(src).filter(n=>/^(?:lab[\w-]*\.(?:css|js)|mark\.svg|fzstd\.js|licenses\.html)$/.test(n)))
     save(file,fs.readFileSync(path.join(src,file)));
   const main=['../Throwline-CS2/index.html','../../Throwline-CS2/index.html','../desktop/index.html']
     .find(rel=>fs.existsSync(path.resolve(dest,rel)))||'lab.html';

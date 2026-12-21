@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 // A .throwline file is a length-prefixed JSON manifest, then compressed physics
 // blocks in manifest order. Treat every input as data and retest before placement.

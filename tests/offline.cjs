@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Real service worker, fresh profile. Serves only the static site over temporary loopback.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
@@ -83,6 +84,9 @@ const server=http.createServer((req,res)=>{
     assert.equal(await p.locator('#error button,#retrySheet:visible').count(),0);
    }
   }
+  await p.goto(base+'licenses.html');
+  assert.equal(await p.locator('details').count(),4);
+  assert.equal(await p.locator('li a[href*="steamcommunity"]').count(),12);
   assert.deepEqual(errors,[]);
   console.log('All 22 map downloads and offline reloads passed',parts,'part requests including interruption');
  }finally{await b.close()}

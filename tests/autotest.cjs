@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 // Run with node tests/autotest.cjs. No files outside the repository or connections needed.
 const assert=require('node:assert/strict');

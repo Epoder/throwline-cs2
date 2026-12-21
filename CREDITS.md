@@ -1,5 +1,7 @@
 # Guide credits
 
+The [software licenses](LICENSING.md) apply to Throwline’s own contributions. The materials credited here retain their respective terms.
+
 The ten main maps use adapted [CSAFAP guides and cheat sheets by .FNScence](https://github.com/FNScence/CSAFAP-config-package) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The viewer groups duplicate entries, marks aim and movement points on practice captures, and connects ordered throws to the original sheet cells. Thera also includes CSAFAP angles. The three additional Mirage Astralis approximations use [NartOutHere’s reference](https://www.youtube.com/watch?v=ZFCmgBm73BE).
 
 ## Steam Workshop guides
@@ -23,4 +25,4 @@ Map art includes [CS2 map icons](https://github.com/MurkyYT/cs2-map-icons). [The
 
 ## Guide Lab
 
-The local VPK physics reader uses the binary KV3 and geometry layouts documented by [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat) (MIT). Zstandard decompression uses [fzstd 0.1.1](https://github.com/101arrowz/fzstd) by Arjun Barrett (MIT). License notices are included in `site/lab-map.js` and `site/fzstd.js`. The built-in practice courtyard uses original procedural geometry. Local map packages and personal guides are outside this repository.
+The local VPK physics reader uses the binary KV3 and geometry layouts documented by [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat) (MIT). Zstandard decompression uses [fzstd 0.1.1](https://github.com/101arrowz/fzstd) by Arjun Barrett (MIT). License notices are included in `site/lab-map.js` and `site/fzstd.js`. The [editable fzstd source](third_party/fzstd/src/index.ts) and its MIT license accompany the program. The built-in practice courtyard uses original procedural geometry. Local map packages and personal guides are outside this repository.

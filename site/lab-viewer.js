@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 // Imported throws use the same controls as the static catalogue. Only the visible
 // views decode local physics, in a worker on the web or locally in the file edition.

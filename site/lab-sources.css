@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 dialog.sourcePanel{color-scheme:dark;box-sizing:border-box;width:min(760px,95vw);max-width:95vw;max-height:92dvh;overflow:auto;padding:clamp(14px,2vw,24px);background:#151c22;border:1px solid #46565e;color:#f2f6fa;border-radius:14px;font-size:clamp(14px,1vw,17px);box-shadow:0 12px 64px #0007;margin:auto}
 dialog.sourcePanel[open]{display:flex;flex-direction:column;gap:14px}
 .sourcePanel::backdrop{background:#05090cd9}

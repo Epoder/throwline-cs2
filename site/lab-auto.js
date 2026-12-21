@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 // Local Workshop discovery and screening, shared by the browser and the offline desktop builder.
 const AutoLab=(()=>{

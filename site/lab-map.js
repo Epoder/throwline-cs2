@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later AND MIT
+// GPL covers the original Throwline reader. The upstream MIT notice follows.
 /* Based on the binary KV3 and geometry layouts documented by ValveResourceFormat.
 The MIT License (MIT)
 

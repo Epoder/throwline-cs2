@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Exercise rendered sheets and actual navigation in an isolated browser.
 'use strict';
 const assert=require('node:assert/strict'),start=require('./context.cjs');

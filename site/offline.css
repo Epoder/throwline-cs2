@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 #localCache{color:#b4c7da;font-size:13px;font-weight:650;line-height:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #384651;background:#182028;border-radius:7px;height:2.5rem;padding:0 10px;white-space:nowrap;cursor:pointer}
 #localCache[data-state=ok]{color:#a7eebb;border-color:#375847;background:#13251d}
 #localCache[data-state=error]{color:#ffcb83}

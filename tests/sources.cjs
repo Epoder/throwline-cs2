@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Optional end-to-end test. Supply a guide with passing throws and its matching VPK parts.
 const assert=require('node:assert/strict'),start=require('./context.cjs');
 (async()=>{

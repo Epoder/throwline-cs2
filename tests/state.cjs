@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Check tab synchronization, keyboard navigation, camera recovery and release edits.
 const assert=require('node:assert/strict'),start=require('./context.cjs');
 (async()=>{

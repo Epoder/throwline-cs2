@@ -1,5 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Check the self-contained site, HD images and offline assets without going online."""
 import hashlib
+import io
+import zipfile
 import json
 from pathlib import Path
 
@@ -37,3 +40,12 @@ for key, data in packs.items():
         if ('thera' if group == 'theraguide' else group) == key:
             assert parts[index][offset:offset+size] == (site / url[1:]).read_bytes(), url
 print(f'{len(db)} maps, {count} lineups, {4*count} HD views and {len(assets)} standard assets verified')
+
+# Ensure the linked source archive tracks exactly the distributed software.
+from free import ZIP, build, licenses
+assert (site/'licenses.html').read_bytes() == licenses(False), 'Regenerate licenses with python3 tools/free.py'
+with zipfile.ZipFile(ZIP) as shipped, zipfile.ZipFile(io.BytesIO(build())) as expected:
+    assert shipped.namelist()==expected.namelist(), 'The source archive has unexpected files'
+    for name in expected.namelist():
+        assert shipped.read(name)==expected.read(name), f'Regenerate the free source archive for {name}'
+print('License page and software source ZIP verified')

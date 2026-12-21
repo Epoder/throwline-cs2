@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Run with Node 24+. Optionally provide a local guide and its map VPK files.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.Flight=require('../site/lab-sim.js');

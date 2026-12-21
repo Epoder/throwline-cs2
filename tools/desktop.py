@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Generate an additional file:// edition for ordinary desktop browsers."""
 from pathlib import Path
 import json,re,shutil
@@ -9,10 +10,11 @@ data=json.loads((src/'data.js').read_text()[11:].strip().rstrip(';'))
 for f in src.rglob('*'):
  if not f.is_file():continue
  rel=f.relative_to(src)
- if rel.parts[0]=='offline' or rel.suffix not in ('.html','.webp','.svg','.js','.css') or f.name in ['offline.js','offline.css','sw.js','404.html']:continue
+ if f.suffix=='.zip' and rel.as_posix()!='throwline-free.zip':continue
+ if rel.parts[0]=='offline' or rel.suffix not in ('.html','.webp','.svg','.js','.css','.zip') or f.name in ['offline.js','offline.css','sw.js','404.html']:continue
  new=dest/rel
  new.parent.mkdir(exist_ok=True,parents=True)
- if f.suffix not in ('.js','.css','.html'):
+ if f.suffix not in ('.js','.css','.html') or f.name=='licenses.html':
   shutil.copyfile(f,new)
   continue
  if f.name in ('quick-data.js','data.js'):

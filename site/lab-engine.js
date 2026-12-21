@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 const inWorker=typeof importScripts==='function';
 if(inWorker)importScripts('fzstd.js','lab-map.js','lab-sim.js','lab-render.js');

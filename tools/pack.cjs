@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Bundle a private desktop selection for import in a different browser. Never run its JS.
 'use strict';
 const fs=require('node:fs'),path=require('node:path');

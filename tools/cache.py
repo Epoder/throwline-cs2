@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Refresh the static offline shell after changes to the site files."""
 import hashlib
 import json
@@ -9,8 +10,8 @@ worker = path.read_text().split('\n',1)[1]
 head, rest = worker.split(',pages=',1)
 old, tail = rest.split(',library=',1)
 pages = json.loads(old)
-for js in [*sorted(site.glob('lab*.js')),site/'lab-sources.css']:
-    url = '/' + js.name
+for js in [*sorted(site.glob('lab*.js')),site/'lab-sources.css',site/'thera-data.js',site/'licenses.html']:
+    url = '/' + (js.stem if js.suffix=='.html' else js.name)
     if url not in pages:
         pages.insert(pages.index('/fzstd.js'),url)
 # Keep map navigation and radar pins readable offline even without the full screenshots.

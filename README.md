@@ -4,6 +4,14 @@
 
 A static Counter-Strike 2 utility reference for desktop browsers and the Steam overlay. This snapshot includes **22 maps, 1,407 lineups, 177 quick sheets and 5,628 HD camera views**. It works independently of the game client.
 
+## Software freedom and licensing
+
+**[Download the free software package](https://throwline-cs2.pages.dev/throwline-free.zip)** · [License scope](LICENSING.md) · [Guide and image credits](CREDITS.md)
+
+Throwline’s original software is free software under the [GNU GPL, version 3 or later](LICENSE). You can run, study, modify and share it for any purpose, including commercially, subject to the GPL. The original documentation and standalone project mark are also available under [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). The included MIT components keep their notices.
+
+The full reference collection includes CSAFAP material under **CC BY-NC 4.0**, game images and Workshop contributions with separate rights. The free software package omits that collection. Extract it and open `index.html` to use the standalone Guide Lab and its sample courtyard. The package includes the viewer source. To build it locally from the complete repository, run `python3 tools/free.py`.
+
 ## AI use disclosure
 
 **OpenAI Codex (ChatGPT) wrote substantial portions of Throwline’s code and documentation, including this disclosure.** The project owner set the goals, chose features, tested builds in the Steam overlay, reported problems and approved releases. Codex also ran development tools and published updates with the owner’s authorization. The account or project name on a commit does not tell you how much code a person wrote by hand.
@@ -96,6 +104,7 @@ Optional browser checks use Node.js and Playwright with Chromium installed. Set 
 - `node tests/guides.cjs` and `node tests/dual.cjs` check guide overlays and paired throws.
 - `node tests/navigation.cjs` checks the maps, quick sheets and spawn picker.
 - `node tests/state.cjs` checks saved lineups across tabs, shortcuts and Guide Lab release edits.
+- In the extracted free software package, `node tests/free.cjs` checks the standalone Lab and notices with networking disabled.
 - `node tests/offline.cjs` starts a temporary local server, tests recovery from interrupted downloads, caches every map pack and reopens the viewer offline. Allow space for a temporary copy of all packs.
 
-This is an unofficial noncommercial viewer. See [CREDITS.md](CREDITS.md) for third-party rights and guide provenance.
+The hosted collection is an unofficial, noncommercial reference. See [LICENSING.md](LICENSING.md) for the software terms and [CREDITS.md](CREDITS.md) for third-party rights and guide provenance.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const a=require('node:assert/strict'),start=require('./context.cjs');
 (async()=>{
  const {p,errors,base,close}=await start();

@@ -1,19 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 const $=s=>document.querySelector(s), rows=mapShelf.thera;
-// Chapter start times from .FNScence's Thera guide. Demos are independent
-// references and never supply a release method for a different cfg entry.
-const guide={
-  CT:{
-    A:[[365,'Fire · Wine cellar'],[374,'Flash · Cellar solo'],[384,'Flash · Doors'],[399,'Fire · Dropper'],[408,'HE + smoke · Dropper'],[417,'Flash · Solo doors'],[423,'Smoke · Dropper'],[432,'Flash · Top drop'],[445,'Smoke · Instant Dropper']],
-    Mid:[[456,'Smoke · Top Mid']],
-    B:[[470,'Flash · Stairs'],[482,'Flash · Main'],[494,'Smoke · CT spawn to Main'],[519,'Smoke · Site to Main']]
-  },
-  T:{
-    A:[[62,'Smoke · T spawn to Piano'],[71,'Smoke · CT'],[81,'Smoke · CT alternate'],[86,'Flash · Site support'],[90,'Fire · Bell'],[93,'Flash · Bells'],[104,'Smoke · Dropper to Piano'],[116,'Fire · Ramp'],[124,'Flash · Solo doors'],[134,'Flash · Doors'],[139,'Smoke · Dropper to Doors lurk'],[144,'Flash · Pop at Doors'],[164,'Smoke · T spawn to Doors lurk'],[178,'Smoke · Doors']],
-    Mid:[[189,'Smoke · T spawn to Window'],[211,'Smoke · T spawn to Camera'],[222,'Smoke · B doors'],[227,'Smoke · T mid to Window'],[231,'Smoke · T mid to Camera'],[241,'Smoke · Top Mid']],
-    B:[[252,'Smoke · Upper'],[270,'Flash · Solo main'],[291,'Smoke · Ramp'],[301,'Fire · Balcony'],[320,'Smoke · Site coverage'],[342,'Fire · Upper'],[352,'Movement · Runboost to Balcony']]
-  }
-};
+const guide=theraChapters;
 const clip=t=>'https://www.youtube.com/watch?v=y7unetZVd04&t='+t+'s';
 const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 const label=r=>r.target+(r.spawn?' · CT '+r.spawn:'');

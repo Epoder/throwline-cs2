@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 const mapMenu=$('#map'),names=['mirage','ancient','inferno','dust2','anubis','nuke','overpass','train','cache','vertigo'];
 mapShelf.group(mapMenu);

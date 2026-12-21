@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 // A depth-tested survey of the collision mesh. Its lights and palette are illustrative.
 const Survey=(()=>{

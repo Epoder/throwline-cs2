@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 #maps{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr)) minmax(7.6em,.89fr);gap:clamp(4px,.54vw,12px)}
 #maps button{min-width:0;padding:0 .62em .61em}
 #maps #moreMaps{display:flex;align-items:center;justify-content:center;flex-direction:column-reverse;gap:.22em;padding:0;background:#192126;color:#d4e0ea;font-size:.94rem;border:1px solid #35414a}

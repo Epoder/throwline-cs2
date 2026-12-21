@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -1966,7 +1967,7 @@ function help() {
             '<div><span>' + s + '</span>' + k.map((x) => '<kbd>' + x + '</kbd>').join('') + '</div>',
         )
         .join('') +
-      '<p>The main ten maps are adapted from 24 <a href="https://github.com/FNScence/CSAFAP-config-package" rel="noopener noreferrer" target="_blank">CSAFAP guides by .FNScence</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>). Entries have been grouped, deduplicated and paired with lineup images. 25 original sheets by .FNScence. Extra map guides are credited separately on each lineup. Workshop entries passed offline trajectory checks against the installed or Workshop maps. Moving throws require practice. Map art and game assets © Valve. Unofficial, noncommercial viewer. Three extra Mirage views use approximate angles from <a href="https://www.youtube.com/watch?v=ZFCmgBm73BE" target="_blank" rel="noopener noreferrer">NartOutHere</a>. Cache and Train combine both teams, so regular throws use estimated sides. The page has no game connection, timers or live 3D rendering.</p></div>',
+      '<h3>Free software</h3><p>Throwline code · GPLv3 or later · No warranty.<br><a href="licenses.html" target="_blank" rel="noopener noreferrer">Licenses and credits</a> · <a href="throwline-free.zip" download>Download the source and standalone Guide Lab</a></p><p>The main ten maps are adapted from 24 <a href="https://github.com/FNScence/CSAFAP-config-package" rel="noopener noreferrer" target="_blank">CSAFAP guides by .FNScence</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>). Entries have been grouped, deduplicated and paired with lineup images. 25 original sheets by .FNScence. Extra map guides are credited separately on each lineup. Workshop entries passed offline trajectory checks against the installed or Workshop maps. Moving throws require practice. Map art and game assets © Valve. The hosted reference collection is unofficial and noncommercial. Three extra Mirage views use approximate angles from <a href="https://www.youtube.com/watch?v=ZFCmgBm73BE" target="_blank" rel="noopener noreferrer">NartOutHere</a>. Cache and Train combine both teams, so regular throws use estimated sides. The page has no game connection, timers or live 3D rendering.</p></div>',
   );
 }
 function info() {

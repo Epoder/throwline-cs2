@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const w=__dirname,root=path.resolve(process.env.THROWLINE_TEST_DIR||path.join(__dirname,'../site')),base='https://throwline.test/';
 const redirects=new Map(fs.readFileSync(root+'/_redirects','utf8').trim().split('\n').map(line=>line.split(' ')));

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 const $=id=>document.getElementById(id);
 const set=(id,s)=>{$(id).textContent=s};
@@ -368,4 +369,4 @@ for(const b of document.querySelectorAll('[data-zoom]'))b.onclick=()=>busy('Rend
 });
 $('slice').oninput=()=>set('height',(+ $('slice').value>0?'+':'')+$('slice').value);
 $('slice').onchange=()=>busy('Updating cut height…',()=>render('slice'));
-if(!desktop&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!desktop&&!document.documentElement.hasAttribute('data-standalone')&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

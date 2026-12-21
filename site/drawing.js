@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 'use strict';
 const {sheets,meta}=book;
 const $=sel=>document.querySelector(sel);
@@ -7,7 +8,7 @@ let boxes=[],token=0,mode='auto',focus=-1,mag=1,selected,quiet=false,photoOff=[0
 const memory=key=>{try{return localStorage.getItem('quick.'+key)}catch{return null}};
 function keep(key,val){try{localStorage.setItem('quick.'+key,val)}catch{}}
 const getImage=src=>new Promise((resolve,reject)=>{
- const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing image '+src));img.src=asset(src);
+ const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Missing image '+src));img.src=mapShelf.asset(src);
 });
 function frame(c,x,y,w,h,r=0){c.beginPath();c.roundRect(x,y,w,h,r)}
 function box(c,x,y,w,h,fill,r=0){frame(c,x,y,w,h,r);c.fillStyle=fill;c.fill()}
