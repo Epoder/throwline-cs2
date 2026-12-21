@@ -4,6 +4,15 @@
 
 A static Counter-Strike 2 utility reference for desktop browsers and the Steam overlay. This snapshot includes **22 maps, 1,407 lineups, 177 quick sheets and 5,628 HD camera views**. It works independently of the game client.
 
+## AI use disclosure
+
+**OpenAI Codex (ChatGPT) wrote substantial portions of Throwline’s code and documentation, including this disclosure.** The project owner set the goals, chose features, tested builds in the Steam overlay, reported problems and approved releases. Codex also ran development tools and published updates with the owner’s authorization. The account or project name on a commit does not tell you how much code a person wrote by hand.
+
+- **Viewer and offline support.** Codex implemented and revised the map browser, radar and spawn controls, zoom, guide overlays, Dual view, browser storage, offline cache and desktop packaging.
+- **Lineups and images.** Codex helped process community guides, match throws to screenshots, place visual markers and write instructions. The underlying lineups and reference sheets come from the contributors listed in [Guide credits](CREDITS.md). Some markers, camera angles and timing cues are approximations. The viewer uses CS2 practice captures and community reference images. Guide Lab can also draw a view from map collision geometry. Those renders use a software renderer with estimated lighting.
+- **Guide Lab.** Codex developed the import workflow, trajectory simulation, pass criteria, experimental renderer and reversible map layers. The [simulation](site/lab-sim.js) and [renderer](site/lab-render.js) run locally in the browser. Throwline does not call an AI model during use or send imported guides or maps to OpenAI.
+- **Testing and limitations.** Codex wrote and ran [automated checks](tests/) for data, browser interactions and simulated throws. Those checks can share mistakes with the implementation. A passing result means the simulated throw met the configured tolerances. It does not certify that the throw was tested in CS2. Check important lineups in practice, especially after map updates.
+
 ## Restore the app
 
 Download the full repository or clone it with Git. All the images and offline packs are included as regular Git files. Allow about 1.53 GB for the site, plus space for Git history and optional desktop copies.
