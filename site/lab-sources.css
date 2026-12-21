@@ -1,0 +1,26 @@
+dialog.sourcePanel{color-scheme:dark;box-sizing:border-box;width:min(760px,95vw);max-width:95vw;max-height:92dvh;overflow:auto;padding:clamp(14px,2vw,24px);background:#151c22;border:1px solid #46565e;color:#f2f6fa;border-radius:14px;font-size:clamp(14px,1vw,17px);box-shadow:0 12px 64px #0007;margin:auto}
+dialog.sourcePanel[open]{display:flex;flex-direction:column;gap:14px}
+.sourcePanel::backdrop{background:#05090cd9}
+.sourcePanel :is(.sourceTop,.sourceRow,.sourceActions,.sourceBulk){display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.sourcePanel h2{flex:1;font-size:1.28em;margin:0}
+.sourcePanel p{margin:0;line-height:1.45}
+.sourcePanel .sourceSub,.sourcePanel small{color:#b0bec9}
+.sourcePanel .sourceNotice{color:#98edd9}
+.sourcePanel .sourceNotice:empty{display:none}
+.sourcePanel .sourceList{overflow:auto;min-height:75px;scrollbar-width:thin}
+.sourceRow{padding:14px 0;border-top:1px solid #344049}
+.sourceName{flex:1 1 175px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.sourceName small{display:block;margin-top:3px}
+.sourceRow[data-enabled=false] .sourceName{opacity:.6}
+.sourcePanel :is(button,select,a){font:inherit;font-weight:600;max-width:100%;min-height:36px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:7px 10px;color:#e3edf2;background:#222d36;border:1px solid #3c4c58;cursor:pointer}
+.sourcePanel :is(button,select,a):hover{border-color:#adf2d5}
+.sourcePanel select{color:#a7eddc}
+.sourcePanel .sourceRemove:hover{color:#ffb1ab;border-color:#ffb1ab}
+.sourcePanel .sourceClose{font-size:22px;padding:0 11px}
+.sourceActions{justify-content:flex-end}
+.sourcePanel .sourcePrimary{background:#c3fa63;color:#141c08;border:1px solid transparent}
+.sourcePanel button:disabled{opacity:.42;cursor:default}
+.sourcePanel button:focus-visible,.sourcePanel select:focus-visible{outline:2px solid #c3fa63}
+@media(max-width:650px){.sourceRow .sourceName{flex-basis:100%}.sourcePanel .sourceRow{gap:6px}.sourcePanel :is(button,select,a){padding:6px 8px;font-size:13px}}
+
+img[data-offline]{object-fit:contain!important;background:#151c21;padding:6px;opacity:.6}

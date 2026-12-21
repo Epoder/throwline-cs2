@@ -49,17 +49,32 @@ Use Custom pair or Change to choose other lineups on the same map. A custom pair
 
 A unique destination is required. The initial throw must land within the guide radius, capped at 80 Source units. Four more trials change pitch or yaw by ±0.1° independently. A moving throw also gets one simulation step earlier and later by adjusting travel at its assumed speed. Every trial must pass. Throws with recognized multi-step instructions, reliance on breakable objects or ambiguous movement are held for manual review. These estimates can exclude a valid lineup or accept a miss. Check important throws in practice.
 
-Files stay local and separate from the main catalog. In a scan, 256 guides, 16,000 throws and 512 MiB of compressed map physics are the upper limits. Only select relevant folders. Map files may be large.
+### Add passing throws to the viewer
+
+Guide Lab keeps results separate by default. Choose **Add to maps** in the test report, or use the button for passing throws in the open guide. Pick a destination for each source and confirm. Throwline retests the selection before saving. Only passing throws are added.
+
+- **Separate map** adds a card marked **Local**. An unfamiliar map gets its own radar drawn from the collision mesh.
+- **Merge with** adds a local layer to the matching built-in map. The original guide stays intact. For a batch, **All separate** selects every guide and **Merge matching** selects only supported matches.
+- **Sources** lets you hide, show, separate or remove a source. **Undo all merges** turns merged sources into separate cards. **Hide all** returns to the built-in list. Favorites survive hiding and moving a source.
+- Search for `imported` to see the local throws on a map. Select **Dual** to compare throws.
+
+Imported guides and compressed physics stay in this browser profile. Removing a source leaves saved Lab snapshots and files on disk intact. Clearing site data can erase local imports. Keep a copy of the original files for other computers or browsers.
+
+In a scan, 256 guides, 16,000 throws and 512 MiB of compressed map physics are the upper limits. Only select relevant folders. Map files may be large.
 
 ### Optional private desktop collection
 
 With Node 24 or newer, run `node tools/autotest.cjs "/path/to/steamapps" "/path/to/new-private-folder"` to scan installed content and create a private collection. Additional map or guide directories can follow the two paths. Open the resulting `lab.html` in a desktop browser. Keep the folder together and outside the public site. It contains local game physics, guide data and an exclusion report.
 
+The helper also creates `Guides.throwline`. To use this single file in another browser, open **Guide Lab → Workshop & auto-test → Open collection**, select the file and choose which guides to retest and add. To package an older collection, run `node tools/pack.cjs "/path/to/private-folder" "/path/to/new-file.throwline"`. Keep these files private.
+
 For a direct public Workshop import, install SteamCMD and set `STEAMCMD` to its executable if it is outside PATH. Run `node tools/workshop.cjs "/path/to/steamapps" "/path/to/new-private-folder" GUIDE_ID [MAP_ID]`. URLs also work when quoted. The helper uses anonymous Steam access for app 730, checks the download result, then runs the same local tests. The optional second item is a map, which can be several gigabytes. The default cache is `~/.cache/throwline-workshop`. You can override it with `THROWLINE_CACHE`. This helper does not subscribe or change the game installation. Items unavailable anonymously can still be loaded from installed files.
 
-Run `node tests/autotest.cjs` to check screening, duplicate handling, cancellation and folder matching. Run `python3 tools/cache.py` after changing the offline shell.
+Run `node tests/autotest.cjs` to check screening, duplicate handling, cancellation and folder matching. Run `node tests/sources.cjs guide.txt map.vpk` with a matching guide that has passing throws to check placement, reload, favorites and removal in Chromium. Run `python3 tools/cache.py` after changing the offline shell.
 
-The renderer shades the static collision mesh using illustrative lighting. Expect differences from game captures, especially decorative props, wires, textures and moving objects. The experimental model uses a swept grenade box, a 64-step-per-second trajectory, estimated throw strength, gravity, rebounds and fuse times. It treats glass as solid and estimates straight-line approach and jump timing. Results compare the predicted endpoint to a unique destination in 3D using the guide radius or an 80-unit default. A missing target, a blocked release or a smoke that fails to settle stays unscored. Verify timing and actual results in CS2 practice.
+On imported throws, the viewer can reuse an existing CS2 capture when the map physics, player position, stance and camera angles match. **Lab** shows the local render and **Stand** shows the route. If a matching capture is unavailable, the viewer falls back to local rendering. A camera match says nothing about whether a throw lands correctly.
+
+The renderer shades static collision geometry with directional lighting, softened shadows and material colors. Invisible grenade clips still affect the simulation. Expect differences from game captures, especially decorative props, wires, textures and moving objects. The experimental model uses a swept grenade box, a 64-step-per-second trajectory, estimated throw strength, gravity, rebounds and fuse times. It treats glass as solid and estimates straight-line approach and jump timing. Results compare the predicted endpoint to a unique destination in 3D using the guide radius or an 80-unit default. A missing target, a blocked release or a smoke that fails to settle stays unscored. Verify timing and actual results in CS2 practice.
 
 The reader supports current VPK v1/v2 packages with static world physics in binary KV3 v4/v5, including LZ4 and Zstandard. The lab limits guide files to 4 MiB and 1,500 throws. Large or unsupported maps can exceed browser memory or the lab's geometry limits. Use a desktop browser if the Steam file picker cannot select all the parts. The sample and smoke tests run with `node tests/lab.cjs`. With Node 24+, you can also run `node tests/lab.cjs guide.txt map.vpk` against your own files.
 

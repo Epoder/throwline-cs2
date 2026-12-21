@@ -70,6 +70,16 @@ const Workshop=(()=>{
       });
     }catch(e){if(e.name!=='AbortError')$('autoFolder').click()}
   };
+  $('openPack').onclick=()=>$('collectionFile').click();
+  $('collectionFile').onchange=async()=>{
+    const file=$('collectionFile').files[0];
+    if(!file)return;
+    $('collectionFile').value='';
+    try{
+      const pack=await openLocalPack(file);
+      if(dialog.open)LocalSources.placement(pack.data,pack.resolve,runner,true);
+    }catch{set('scanError','Choose a valid .throwline collection from the desktop importer.')}
+  };
   $('pickFiles').onclick=()=>$('autoFiles').click();
   for(const id of ['autoFiles','autoFolder'])$(id).onchange=()=>{
     try{add(Array.from($(id).files,entry))}catch(e){set('scanError',e.message)}
@@ -168,6 +178,8 @@ const Workshop=(()=>{
   let displayedReport;
   function showReport(scan){
     displayedReport=scan;
+    $('addBatch').hidden=!scan.records.length;
+    $('addBatch').onclick=()=>LocalSources.placement(scan.records,materialize,runner);
     const {report,total,added,skipped,records}=scan;
     const missed=report.reduce((n,r)=>n+(r.issue?r.count||0:0),0);
     set('testTotals',added+' passing throw'+(added===1?'':'s')+' from '+records.length+' guide'+(records.length===1?'':'s')+' · '+(total-missed)+' tested'+
@@ -218,6 +230,14 @@ const Workshop=(()=>{
     reportDialog.showModal();reportDialog.scrollTop=0;
   }
   $('report').onclick=()=>showReport(lastScan);
+  $('addCurrent').onclick=()=>{
+    if(working||!pack||pack.sample)return;
+    const updated=rows.map((r,i)=>edits[i]?{...edits[i],customRelease:true}:r);
+    const {accepted}=AutoLab.screen({rows:updated},checks,new Set());
+    if(!accepted.length)return;
+    const key=pack.key.startsWith('Auto · ')?pack.key:'Auto · '+pack.key;
+    LocalSources.placement([{...pack,accepted,key}],async r=>r,runner);
+  };
   $('export').onclick=()=>{
     const {report,added,total,skipped}=displayedReport;
     const url=URL.createObjectURL(new Blob([JSON.stringify({added,total,skipped,report},null,2)],{type:'application/json'}));

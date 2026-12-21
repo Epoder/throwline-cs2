@@ -19,7 +19,7 @@ async function busy(label,task){
   if(working)return;
   working=true;set('status',label);
   $('workspace').inert=true;
-  document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report,#addCurrent').forEach(b=>b.disabled=true);
   try{
     const msg=await task();set('status',msg||'');
   }catch(err){
@@ -28,7 +28,7 @@ async function busy(label,task){
     else set('status',reason);
   }finally{
     $('workspace').inert=false;
-    document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report').forEach(b=>b.disabled=false);
+    document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report,#addCurrent').forEach(b=>b.disabled=false);
     working=false;
   }
 }
@@ -129,7 +129,7 @@ $('files').onsubmit=event=>{
     if(!src.physics)throw Error('Select a map VPK first.');
     if(guide&&src.name!==guide.map)throw Error('Map mismatch. The guide requires '+guide.map+' and the package contains '+src.name+'.');
     const label=manual?manual.title+' · '+coord(manual.pos)+' · '+manual.pitch+' / '+manual.yaw:file.name;
-    const data={map:src.name,text,manual,physics:src.physics,label,key:src.name+' · '+label};
+    const data={map:src.name,text,manual,workshop:guide?.workshop||'',physics:src.physics,label,key:src.name+' · '+label};
     set('fileError','Building the collision view…');
     await load(data);
     $('openDialog').close();
@@ -182,6 +182,8 @@ function list(){
   if(!shown.length)group.textContent='No matching throws.';
   const all=checks.filter(Boolean),yes=all.filter(r=>r.passed).length;
   set('summary',all.length+' of '+rows.length+' tested · '+yes+' passed · '+(all.length-yes)+' for review');
+  $('passBar').hidden=!pack||pack.sample||!yes;
+  $('addCurrent').textContent='Add '+yes+' passed to maps';
   const selected=group.querySelector('[aria-current=true]');
   if(selected&&(selected.offsetTop<group.scrollTop||selected.offsetTop+selected.offsetHeight>group.scrollTop+group.clientHeight))group.scrollTop=selected.offsetTop-group.clientHeight/2;
 }

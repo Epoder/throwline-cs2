@@ -175,3 +175,6 @@ dialog{max-height:92dvh;overflow-y:auto;scrollbar-color:#48525d transparent}
 #sample{flex:none}
 #sources:disabled{opacity:.63}
 .reportEntry>a{color:var(--blue);font-size:.87rem}
+#addBatch,#addCurrent{border:1px solid #427769;background:#1a3530;color:#a2eed8}
+#passBar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1px solid var(--edge);gap:.5em;color:var(--sub);font-size:.9em;padding:.6em 0}
+#passBar[hidden],#addBatch[hidden]{display:none}

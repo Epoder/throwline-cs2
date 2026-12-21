@@ -8,7 +8,8 @@
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="data.js"></script>
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="lab-sources.css"><script defer src="lab-sources.js"></script>
+    <script defer src="app.js"></script><script defer src="lab-viewer.js"></script>
   <link rel="stylesheet" href="/maps.css"><link rel="stylesheet" href="/offline.css"><script defer src="/offline.js"></script></head>
   <body>
     <div id="shell">
@@ -45,6 +46,7 @@
         <div class="barSep"></div>
         <div class="types" id="types"></div>
         <div class="grow"></div>
+        <button id="sourceManager" hidden>Sources</button>
         <button id="sheet" title="Compare available spawn throws (G)">
           <span data-icon="grid"></span>Spawn sheet
         </button>

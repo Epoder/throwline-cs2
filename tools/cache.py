@@ -9,10 +9,16 @@ worker = path.read_text().split('\n',1)[1]
 head, rest = worker.split(',pages=',1)
 old, tail = rest.split(',library=',1)
 pages = json.loads(old)
-for js in sorted(site.glob('lab*.js')):
+for js in [*sorted(site.glob('lab*.js')),site/'lab-sources.css']:
     url = '/' + js.name
     if url not in pages:
         pages.insert(pages.index('/fzstd.js'),url)
+# Keep map navigation and radar pins readable offline even without the full screenshots.
+for pattern in ('*/cover-small.webp','*/radar*.webp','*/lower.webp'):
+    for img in sorted(site.glob(pattern)):
+        url='/'+img.relative_to(site).as_posix()
+        if url not in pages:
+            pages.append(url)
 worker = head + ',pages=' + json.dumps(pages,separators=(',',':')) + ',library=' + tail
 digest = hashlib.sha256(worker.encode())
 for url in pages:

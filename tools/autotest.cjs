@@ -69,10 +69,12 @@ function runner(){
   save('selection.js','window.localSelection='+JSON.stringify({records,report,total,added,skipped})+';\n');
   for(const file of fs.readdirSync(src).filter(n=>/^(?:lab[\w-]*\.(?:css|js)|mark\.svg|fzstd\.js)$/.test(n)))
     save(file,fs.readFileSync(path.join(src,file)));
-  const main=fs.existsSync(path.join(dest,'../Throwline-CS2/index.html'))?'../Throwline-CS2/index.html':'lab.html';
+  const main=['../Throwline-CS2/index.html','../../Throwline-CS2/index.html','../desktop/index.html']
+    .find(rel=>fs.existsSync(path.resolve(dest,rel)))||'lab.html';
   const page=fs.readFileSync(src+'/lab.html','utf8').replaceAll('href="index.html"','href="'+main+'"')
     .replace('<script defer src="lab.js">','<script defer src="selection.js"></script><script defer src="lab.js">');
   save('lab.html',page);
+  require('./pack.cjs')(dest,path.join(dest,'Guides.throwline'));
   console.log({maps:maps.size,sources:records.length,total,added,skipped,bytes});
   console.log('Private copy, keep outside published files:',path.join(dest,'lab.html'));
 })().catch(err=>{console.error(err.message);process.exitCode=1});

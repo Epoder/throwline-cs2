@@ -10,6 +10,7 @@
   <script defer src="fzstd.js"></script><script defer src="lab-map.js"></script>
   <script defer src="lab-sim.js"></script><script defer src="lab-render.js"></script>
   <script defer src="lab-engine.js"></script><script defer src="lab-auto.js"></script>
+  <link rel="stylesheet" href="lab-sources.css"><script defer src="lab-sources.js"></script><script defer src="lab-pack.js"></script>
   <script defer src="lab.js"></script><script defer src="lab-workshop.js"></script>
 </head>
 <body>
@@ -31,6 +32,7 @@
       <select id="picker" aria-label="Open a guide from this scan"></select>
       <button id="report">Test report</button>
     </div>
+    <div id="passBar" hidden><span>Current guide · simulation passes only</span><button id="addCurrent">Add to maps</button></div>
     <div id="status" role="status" aria-live="polite"></div>
     <div class="layout" id="workspace">
       <aside class="card">
@@ -97,7 +99,7 @@
         </details>
       </section>
     </div>
-    <footer>Guide Lab stays separate from your main lineups. Files stay on this device. <button id="sample">Load sample</button></footer>
+    <footer>Guides stay in the Lab until you add them to maps. Files stay on this device. <button id="sample">Load sample</button></footer>
   </main>
   <dialog id="openDialog" aria-labelledby="openHeading">
     <div class="row"><h2 id="openHeading">Open files</h2><button data-close aria-label="Close">×</button></div>
@@ -128,11 +130,11 @@
         <strong id="fileStats">Drop CS2 maps and guides here</strong>
         <div class="row">
           <button type="button" class="choose" id="pickFolder">Select folder</button>
-          <button type="button" id="pickFiles">Add files</button><button type="button" id="clearFiles" hidden>Clear</button>
+          <button type="button" id="pickFiles">Add files</button><button type="button" id="openPack" title="Open a .throwline desktop collection">Open collection</button><input id="collectionFile" type="file" accept=".throwline" hidden><button type="button" id="clearFiles" hidden>Clear</button>
         </div>
         <input type="file" id="autoFiles" multiple accept=".txt,.kv3,.vpk" hidden>
         <input type="file" id="autoFolder" multiple webkitdirectory hidden>
-        <span id="folderHint">Accepts .vpk, .txt and .kv3 files. Nothing is uploaded.</span>
+        <span id="folderHint">Accepts .vpk, .txt and .kv3 files. In Steam, add one file at a time if multi-select fails.</span>
       </div>
       <div class="linkTitle"><label for="workshopId">Workshop link or ID <span>· optional</span></label><a id="steamLink" href="https://steamcommunity.com/app/730/workshop/" rel="noopener noreferrer" target="_blank">Browse Workshop ↗</a></div>
       <input type="text" id="workshopId" placeholder="All installed guides" autocomplete="off" maxlength="520">
@@ -150,7 +152,7 @@
     <p id="testTotals"></p><div id="breakdown"></div>
     <p id="storageResult"></p>
     <div id="testList"></div>
-    <div class="row end"><button id="export">Export report</button><button class="primary" data-close>Done</button></div>
+    <div class="row end"><button id="addBatch">Add to maps</button><button id="export">Export report</button><button class="primary" data-close>Done</button></div>
   </dialog>
   <dialog id="savedDialog" aria-labelledby="savedHeading">
     <div class="row"><h2 id="savedHeading">Saved on this device</h2><button data-close aria-label="Close">×</button></div>

@@ -229,13 +229,16 @@ function tris(root){
       const count=m?m.m_Triangles.length/12:h.m_Edges.length/4;
       check(Number.isInteger(count)&&count>=0);
       capacity+=count;
-      sources.push({m,h,mat:obj.m_nSurfacePropertyIndex||0});
+      // Preserve invisible grenade blockers for trajectory checks only.
+      const surface=attrs.includes('grenadeclip')?2:attrs.includes('window')?1:0;
+      sources.push({m,h,mat:obj.m_nSurfacePropertyIndex||0,surface});
     }
   }
   check(capacity>0&&capacity<3200000,'Static mesh is empty or too large for this viewer.');
-  const pos=new Float32Array(9*capacity),materials=new Uint16Array(capacity);
+  const pos=new Float32Array(9*capacity),materials=new Uint16Array(capacity),surfaces=new Uint8Array(capacity);
   let k=0;
-  for(const {m,h,mat} of sources){
+  for(const {m,h,mat,surface} of sources){
+    const begin=k/9;
     const pts=m?m.m_Vertices:h.m_VertexPositions??h.m_Vertices;
     check(pts instanceof Uint8Array&&pts.length%12===0);
     const v=view(pts);
@@ -261,9 +264,10 @@ function tris(root){
         }
       }
     }
+    if(surface)surfaces.fill(surface,begin,k/9);
   }
   check(k>0);const result=pos.subarray(0,k);
-  result.materials=materials.subarray(0,k/9);return result;
+  result.materials=materials.subarray(0,k/9);result.surfaces=surfaces.subarray(0,k/9);return result;
 }
 return {fromPackage,decode,tris};
 })();

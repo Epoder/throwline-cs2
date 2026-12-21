@@ -2349,3 +2349,22 @@ dialog.steps{width:min(94vw,1150px);max-width:96vw}
 .labLink svg{margin-right:.42rem}.labLink span{margin-right:.26em}.labLink:hover{border-color:currentColor}
 @media(max-width:1300px){.labLink span{display:none}}
 @media(max-width:980px){.labLink{padding:0 .5rem}.labLink svg{display:none}}
+/* Local source controls and collision views */
+#sourceManager{display:inline-flex;align-items:center;justify-content:center;min-height:2.55em;border-radius:.55em;border:1px solid #396359;background:#162d2b;color:#9be9d7;font-weight:650;padding:.45em .82em;white-space:nowrap}
+#sourceManager:hover{border-color:#9be9d7}
+#sourceManager[hidden],#picker[hidden],#qbutton[hidden],#terrain[hidden],#sheet[hidden],#localLines[hidden]{display:none}
+#maps .sourceCard{border-color:#4b9f8c;background-color:#1b3333}
+#maps .sourceCard.on{border-color:#c3fa63}
+#maps .sourceCard::after{content:"Local";position:absolute;top:5px;left:6px;border-radius:4px;padding:2px 6px;font-size:.69em;line-height:1.35;color:#a6f5de;background:#102725e6}
+#maps .sourceCard span{font-size:.9em;max-height:2.55em;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.localBadge{background:#203d39;color:#9eead6;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;padding:.19em .43em;font-size:.74em;font-weight:650}
+.localScene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.localScene:not([data-rendered]){background:linear-gradient(110deg,#131e23,#28383d)}
+.localPreview{display:flex;gap:.45em;align-items:center;justify-content:center;color:#95d8c8}
+.localNote{margin:12px 0;line-height:1.4;overflow-wrap:anywhere}
+.localNote small{display:block;color:#a6b8bf;font-size:.88em;margin-top:.3em}
+.localCredit,.entry strong,.titleRow h1,.dualHeading h3{overflow-wrap:anywhere}
+.bar:has(#sourceManager:not([hidden])){flex-wrap:wrap}
+.viewer .localScene{object-fit:cover}
+.viewer .captureRing{display:block;position:absolute;left:50%;top:50%;width:clamp(28px,6cqw,52px);aspect-ratio:1;border:2px solid #fe65bd;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+@container (width < 490px){.viewer:has([data-do=lab]) .aimTools.group button{font-size:11px;padding:.35em .4em}}

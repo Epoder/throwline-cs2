@@ -32,6 +32,7 @@ function raster(mesh,c,shadows){
   // Clip faces intersecting the camera plane before projecting, including walls at the player's feet.
   const a=new Float64Array(9),b=new Float64Array(12);
   for(let i=0;i<mesh.length;i+=9){
+    if(mesh.surfaces?.[i/9]===2||(shadows&&mesh.surfaces?.[i/9]===1))continue;
     let inside=0;
     for(let j=0;j<9;j+=3){
       const x=mesh[i+j]-o[0],y=mesh[i+j+1]-o[1],z=mesh[i+j+2]-o[2];
@@ -92,6 +93,25 @@ function raster(mesh,c,shadows){
   }
   return {depth,face,outline};
 }
+// Low-contrast planes stay sharp. Smooth only staircase edges along their
+// local tangent. The camera, reticle position and physics remain unchanged.
+function smoothEdges(p,w,h){
+  const light=new Uint8Array(w*h),source=p.slice();
+  for(let i=0,k=0;i<light.length;i++,k+=4)light[i]=(p[k]+2*p[k+1]+p[k+2])>>2;
+  for(let y=1;y<h-1;y++)for(let i=y*w+1;i<(y+1)*w-1;i++){
+    const c=light[i],a=light[i-w],b=light[i+w],l=light[i-1],r=light[i+1];
+    const range=Math.max(c,a,b,l,r)-Math.min(c,a,b,l,r);
+    if(range<28)continue;
+    const dx=r-l,dy=b-a;
+    if(Math.abs(dx)<6||Math.abs(dy)<6)continue;
+    const t=dx*dy>0?w-1:w+1;
+    const amount=.21*Math.min(1,range/68);
+    for(let k=i*4;k<i*4+3;k++)p[k]+=amount*(source[k+4*t]+source[k-4*t]-2*source[k]);
+  }
+}
+// Illustrative surface colours separate adjacent geometry without inventing
+// high-frequency details that a player might mistake for a lineup landmark.
+const palette=[[1,.984,.96],[.98,1,1.04],[1.09,.98,.89],[.84,.93,1.02],[1.08,1.02,.92],[.9,1,.95],[1.03,.94,.87]];
 const sun=unit([.43,-.62,1]),lightRight=unit([-sun[1],sun[0],0]);
 function shade(mesh,cam){
   const {w,h,r,u,f,s,o,project:aim}=cam;
@@ -100,7 +120,7 @@ function shade(mesh,cam){
   const shadow={w:1536,h:1536,r:lightRight,u:cross(sun,lightRight),f:sun.map(v=>-v),s:.62,
     o:o.map((v,i)=>v+sun[i]*6000+f[i]*550)};
   const light=aim?raster(mesh,shadow,true).depth:null;
-  let previous=-2,lit=0,base=0,tone=0,slopeX=0,slopeY=0,normalX=0,normalY=0,normalZ=0;
+  let tint=palette[0],previous=-2,lit=0,base=0,tone=0,slopeX=0,slopeY=0,normalX=0,normalY=0,normalZ=0;
   const sample=[[1,0],[-1,0],[0,1],[0,-1],[.71,.71],[-.71,.71],[.71,-.71],[-.71,-.71]];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const idx=x+y*w,i=face[idx],k=idx*4,d=depth[idx];
@@ -110,7 +130,8 @@ function shade(mesh,cam){
     if(i===-1){
       if(aim){
         const sky=Math.max(0,(f[2]+dy*u[2])/Math.hypot(1,dx,dy));
-        pixels[k]=197-111*sky;pixels[k+1]=219-61*sky;pixels[k+2]=231-23*sky;
+        const glow=Math.pow(Math.max(0,((f[0]+dx*r[0]+dy*u[0])*sun[0]+(f[1]+dx*r[1]+dy*u[1])*sun[1]+(f[2]+dy*u[2])*sun[2])/Math.hypot(1,dx,dy)),12);
+        pixels[k]=210-145*sky+55*glow;pixels[k+1]=228-84*sky+40*glow;pixels[k+2]=241-38*sky+27*glow;
       }else{pixels[k]=17;pixels[k+1]=23;pixels[k+2]=29}
       continue;
     }
@@ -127,6 +148,7 @@ function shade(mesh,cam){
       }
       base=aim?105+27*sign*n[2]+11*sign*n[1]:77+sign*n[2]*40+25*lit;
       tone=(mesh.materials?.[i/9]||0)%7;
+      tint=mesh.surfaces?.[i/9]===1?[.66,.86,1.02]:palette[tone];
     }
     let shadowFactor=1;
     if(aim&&lit>0){
@@ -145,7 +167,8 @@ function shade(mesh,cam){
             if(light[(sy+j)*1536+sx+l]>=sz+l*slopeX+j*slopeY)pass+=weight*(2-Math.abs(l-fx));
           }
         }
-        shadowFactor=pass/16;
+        const fade=Math.min(1,Math.min(sx,sy,1534-sx,1534-sy)/140);
+        shadowFactor=1-fade*(1-pass/16);
       }
     }
     let occ=0;
@@ -162,11 +185,15 @@ function shade(mesh,cam){
       }else if(delta>1&&delta<84)occ+=Math.min(1,delta/9)*(1-delta/84);
     }
     if(aim){
-      const direct=lit*shadowFactor,ao=1-occ*.082;
-      const val=(base+direct*114-tone*3)*ao,fog=Math.min(.48,d/6100);
-      pixels[k]=(val+15*direct+tone*2-5)*(1-fog)+fog*186;
-      pixels[k+1]=(val+3)*(1-fog)+fog*206;
-      pixels[k+2]=(val+11-direct*38-tone*2)*(1-fog)+fog*225;
+      const direct=lit*shadowFactor,ao=Math.max(.56,1-occ*.088);
+      // A soft crease at true depth breaks helps identify ledges and steps.
+      const threshold=Math.max(2,5*d/s);
+      const edge=(x>0&&depth[idx-1]-d>threshold)||(x<w-1&&depth[idx+1]-d>threshold)||
+        (y>0&&depth[idx-w]-d>threshold)||(y<h-1&&depth[idx+w]-d>threshold);
+      const val=(base+direct*126-tone*2)*ao*(edge?.86:1),fog=Math.min(.53,d/6600);
+      pixels[k]=Math.min(250,(val+13*direct-5)*tint[0])*(1-fog)+fog*186;
+      pixels[k+1]=Math.min(249,(val+3)*tint[1])*(1-fog)+fog*206;
+      pixels[k+2]=Math.min(248,(val+14-direct*39)*tint[2])*(1-fog)+fog*225;
     }else{
       const val=base*.75-Math.min(d*.095,64)-occ*4+tone;
       const edge=(x&&Math.abs(depth[idx-1]-d)>15)||(y&&Math.abs(depth[idx-w]-d)>15);
@@ -174,6 +201,7 @@ function shade(mesh,cam){
       pixels[k]=grey;pixels[k+1]=grey+11;pixels[k+2]=grey+19;
     }
   }
+  if(aim)smoothEdges(pixels,w,h);
   return pixels;
 }
 return {cameras,project,shade};

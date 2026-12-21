@@ -41,6 +41,31 @@ function create(){
 let world;
 function run(request){
   const {op}=request;
+  if(op==='scene'){
+    world={mesh:LabMap.tris(LabMap.decode(request.physics))};
+    return {};
+  }
+  if(op==='frame'){
+    const {view,row,zoom,slice,meta}=request;
+    let cam,points;
+    if(view==='radar'){
+      const half=meta.scale*512;
+      cam={w:1024,h:1024,o:[meta.pos_x+half,meta.pos_y-half,slice],f:[0,0,-1],r:[1,0,0],u:[0,1,0],s:1/meta.scale};
+    }else if(view==='spot'){
+      world.sweep??=Flight.index(world.mesh);
+      const flight=Flight.simulate(row,world.sweep);
+      cam=Survey.cameras(row,flight,1,96).plan;
+      cam.w=1280;cam.h=720;cam.s*=.83*zoom;
+      const a=(row.direction+row.yaw)*Math.PI/180;
+      const release=[row.pos[0]+row.distance*Math.cos(a),row.pos[1]+row.distance*Math.sin(a),row.pos[2]];
+      if(zoom>1)for(let k=0;k<2;k++)cam.o[k]=row.pos[k]+(cam.o[k]-row.pos[k])/zoom;
+      points=[row.pos,release,...flight.points].map(p=>Survey.project(cam,p));
+    }else{
+      const look=view==='feet'?{...row,pitch:90}:row;
+      cam=Survey.cameras(look,{points:[]},zoom,96).aim;
+    }
+    return {first:Survey.shade(world.mesh,cam),w:cam.w,h:cam.h,points};
+  }
   if(op==='load'){
     const data=request.sample?demo():request.guide;
     const mesh=data.mesh||LabMap.tris(LabMap.decode(request.physics));

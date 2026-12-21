@@ -57,6 +57,18 @@ const mapShelf = (() => {
       }
       return b;
     });
+    if(library){
+      for(const [key,g] of Object.entries(library)){
+        if(!g.custom)continue;
+        const b=document.createElement('button');
+        b.dataset.map=key;b.className='sourceCard';b.classList.toggle('on',key===current);
+        b.setAttribute('aria-pressed',String(key===current));
+        b.title=g.name+' · '+g.items.length+' passing throws';
+        const text=document.createElement('span');text.textContent=g.name;b.append(text);
+        if(g.base)b.style.backgroundImage='url(/'+g.base+'/cover-small.webp)';
+        cards.push(b);
+      }
+    }
     const toggle=document.createElement('button');
     toggle.id='moreMaps';
     toggle.setAttribute('aria-expanded',String(expanded));
@@ -70,7 +82,7 @@ const mapShelf = (() => {
       if(expanded) nav.querySelector('[data-workshop]')?.scrollIntoView({block:'nearest',inline:'start'});
       else nav.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
     };
-    nav.classList.toggle('expanded',expanded);
+    nav.classList.toggle('expanded',expanded||cards.length>main.length);
     nav.style.setProperty('--count',cards.length);
     nav.replaceChildren(...cards,toggle);
     if(nav.dataset.current!==current){

@@ -48,6 +48,8 @@ const radar = $('#radar'),
   dialog = $('#modal'),
   query = $('#query'),
   res = $('#results');
+let catalog={...maps};
+const initialHash=location.hash.slice(1);
 const entries = Object.values(maps).flatMap((x) => x.items),
   byID = new Map(entries.map((e) => [e.id, e]));
 const pref = (key, defaultVal) => {
@@ -63,7 +65,8 @@ function store(key, value) {
   } catch {}
 }
 let highDetail=pref('hd',true);
-const fav = new Set(pref('saved', []).filter((id) => byID.has(id)));
+const fav = new Set(pref('saved', []).filter((id) => byID.has(id)||/^local-[a-f0-9]{24}-[a-f0-9]{24}$/.test(id)));
+const favoriteCount=()=>[...fav].filter(k=>byID.has(k)).length+mapShelf.saved.size;
 const names = [
   'mirage',
   'ancient',
@@ -164,6 +167,7 @@ function pickPlayer(b){
  choose(next,true);
 }
 function togglePlayers(){
+ if(M().custom)return;
  if(mode!=='instant')return;
  photoPanel=!photoPanel;store('players',photoPanel);subset=null;
  refresh({reset:true,scroll:true})
@@ -211,6 +215,7 @@ function routeOnRadar(pp,floorVisible){
 }
 function movement(e){
  
+ if(e.local)return e.cue||'';
  if(e.id==='12b14cdadb')return "Hold A to run left without moving your mouse. Jumpthrow when your crosshair reaches the bottom edge of the green sign.";
  if(e.cue)return e.cue;
  if(e.routeNote)return e.routeNote.startsWith('Follow the highlighted')?'Pink marks the floor route. Use Stand or view the path on the radar.':e.routeNote;
@@ -294,7 +299,7 @@ function dualFrame(e,heading,method){
   return {active:e,view:defaultView(e),mag:1,mark:0,heading:heading||title(e),method:method||action(e)};
 }
 function availablePairs(mapKey=map){
-  return maps[mapKey].items.flatMap(e=>e.nexts||[]);
+  return catalog[mapKey].items.flatMap(e=>e.nexts||[]);
 }
 function pairPopup(i,override){
   const pair=override||(active.nexts||[active.pair])[i];
@@ -396,10 +401,10 @@ function drawDual(){
 }
 function fillDualChoices(value){
   const terms=value.trim().toLowerCase().split(/\s+/);
-  const items=M().items.filter(e=>terms.every(t=>[e.title,e.alt,e.type,e.how,e.side,e.spawn?'spawn '+e.spawn:'',e.side+(e.spawn||'')].join(' ').toLowerCase().includes(t)));
+  const items=M().items.filter(e=>terms.every(t=>[e.title,e.alt,e.type,e.how,e.local?.label,e.local?.workshop,e.side,e.spawn?'spawn '+e.spawn:'',e.side+(e.spawn||'')].join(' ').toLowerCase().includes(t)));
   dialog.querySelector('.dualResults').innerHTML=items.map(e=>
     '<button data-lineup="'+e.id+'"><img loading="lazy" src="'+path(e,'-small')+'" alt=""><span><strong>'+esc(title(e))+'</strong><small>'+
-    esc(e.side+(e.spawn?' · Spawn '+e.spawn:'')+' · '+action(e))+'</small></span></button>').join('')||'<p>No matching lineups.</p>';
+    esc((e.local?'Local · ':'')+e.side+(e.spawn?' · Spawn '+e.spawn:'')+' · '+action(e))+'</small></span></button>').join('')||'<p>No matching lineups.</p>';
 }
 function setCustom(frames){
   // A custom pair uses the two actual lineup records, with no sequence-only labels.
@@ -425,7 +430,7 @@ function dualUpdate(i,cmd,b){
     highDetail=!highDetail;store('hd',highDetail);drawDual();return;
   }else if(cmd==='cross')f.mark=(f.mark+1)%3;
   else if(cmd==='restoreGuide')f.mark=0;
-  else if(['photo','card','spot','feet','aim'].includes(cmd)){f.view=cmd;f.mag=1}
+  else if(['photo','card','spot','feet','aim','lab'].includes(cmd)){f.view=cmd;f.mag=1}
   else return;
   dialog.querySelector('[data-panel="'+i+'"] .dualMedia').innerHTML=dualImage(f,i);
 }
@@ -500,13 +505,13 @@ function thumbLine(e){
  return '<svg class="motionLayer thumbGuide" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">'+lineArt(pts,e.tick)+'</svg>'
 }
 
-const M = () => maps[map],
+const M = () => catalog[map],
   type = (e) =>
     ({ 'Squeeky Lurk Smoke': 'smoke', 'Mid Molotov': 'fire', 'Upper B flash': 'flash', 'B Flash': 'flash' })[
       e.title
     ] || (['incendiary', 'molotov', 'fire'].includes(e.type) ? 'fire' : e.type);
 const title = (e) => e.title.replace(/^Instant /i, '');
-const path = (e, extra = '') => e.map + '/' + e.id + extra + '.webp?v=5';
+const path = (e, extra = '') => e.capture&&navigator.onLine?path(e.capture,extra):e.local ? (e.local.base?e.local.base+'/cover-small.webp':'mark.svg') : e.map + '/' + e.id + extra + '.webp?v=5';
 const where = (e) => e.dest || e.area;
 const short = (e) => title(e).replace(/ (Smoke|Molotov|Flash|HE|Incendiary)$/i, '');
 const action = (e) =>
@@ -551,8 +556,8 @@ function choice(id, data, val) {
     .join('');
 }
 function toolbar() {
-  mapShelf.draw(map,maps);
-  $('#savedCount').textContent = fav.size + mapShelf.saved.size;
+  mapShelf.draw(map,catalog);
+  $('#savedCount').textContent = favoriteCount();
   query.placeholder = 'Search ' + M().name + ' lineups';
   choice(
     'mode',
@@ -609,7 +614,7 @@ function filter() {
           e.title,
           e.alt,
           e.type,
-          e.how,e.cue,e.routeNote,e.pair?'Window first':'',e.nexts?.map(p=>p.target).join(' '),
+          e.how,e.cue,e.local?.label,e.local?.workshop,e.local?'imported local':'',e.routeNote,e.pair?'Window first':'',e.nexts?.map(p=>p.target).join(' '),
           e.side,
           e.spawn ? 'spawn ' + e.spawn : '',
           e.instant ? 'instant' : '',
@@ -742,7 +747,7 @@ function dirGroup(g) {
     '">' +
     icon(t, 18) +
     '</span><span class="grow"><strong>' +
-    esc(label) +
+    esc(label) + (e.local?' <small class="localBadge">Local</small>':'') +
     '</strong>' +
     (subtitle ? '<span class="tiny">' + esc(subtitle) + '</span>' : '') +
     '</span>' +
@@ -772,7 +777,7 @@ function directory(scroll) {
   const noInstant =
     mode === 'instant' && !M().items.some((e) => e.instant && (side === 'both' || e.side === side));
   const message = noInstant
-    ? 'No instant throws in this guide for ' + M().name + (side === 'both' ? '' : ' ' + side + ' side') + '.'
+    ? 'No instant throws in this guide for ' + esc(M().name) + (side === 'both' ? '' : ' ' + side + ' side') + '.'
     : 'No lineups match these filters.';
   const extraCombos=mode==='instant'||query.value.trim()?comboList():'';
   res.innerHTML = rows.length||extraCombos
@@ -911,7 +916,7 @@ function guideOverlay(e,view,mag,mark) {
   );
 }
 function magnifications(viewMode=view) {
-  return viewMode === 'aim' ? [1, 2, 4, 8] : viewMode === 'spot' ? [1, 1.5, 2] : [1, 2, 4];
+  return ['aim','lab'].includes(viewMode) ? [1, 2, 4, 8] : viewMode === 'spot' ? [1, 1.5, 2] : [1, 2, 4];
 }
 // Only the active view may request an upgrade. Standard images and markers stay usable independently.
 
@@ -981,19 +986,27 @@ function currentFrame(){return {active,view,mag,mark}}
 function viewer(state=currentFrame()) {
   const {active,view,mag,mark}=state;
   const e = active,
-    isAim = view === 'aim',
+    isAim = view === 'aim'||view==='lab',
+    useCapture = e.capture&&(view==='aim'||view==='feet'),
     photo = view === 'photo'||view==='card',
     lens = isAim && mag >= 4;
   const markerName = ['Guide', 'Cross', 'Off'][mark];
   const modes = [
     ...(e.photo ? [['photo', 'Photo']] : []),
     ['aim', 'Aim'],
+    ...(e.capture?[['lab','Lab']]:[]),
     ...(e.card ? [['card','Sheet']] : []),
     ['spot', e.atRelease?'Release':'Stand'],
     ['feet', 'Feet'],
   ];
   let media;
-  if(view==='card'){
+  if(useCapture){
+    const src=path(e.capture,lens?'-zoom':isAim?'':'-feet');
+    media='<img class="scene" data-fallback="'+[e.id,view,mag,mark].join(':')+'" src="'+src+'" alt="Matching CS2 camera" style="transform:scale('+(lens?mag/4:mag)+')">'+
+      (mark===0?'<span class="captureRing"></span>':'')+(mark!==2?cross:'');
+  }else if(e.local){
+    media=localCanvas(e,view,mag,mark)+(mark!==2&&(isAim||view==='feet')?cross:'');
+  }else if(view==='card'){
     media='<div class="cardScene" style="position:absolute;inset:0;transform:scale('+mag+')">'+cropGraphic(e.card,title(e))+'</div>';
   }else if (photo) {
     const [col, row, x, y] = e.photo;
@@ -1061,7 +1074,7 @@ function viewer(state=currentFrame()) {
     '<div class="aimTools group">' +
     top +
     '</div>' +
-    '<div class="aimTools top">' + (photo?'':qualityButton()) + '<button data-do="full" title="Enlarge or close (F)" aria-label="Toggle full view">' +
+    '<div class="aimTools top">' + (photo||(e.local&&!useCapture)?'':qualityButton()) + '<button data-do="full" title="Enlarge or close (F)" aria-label="Toggle full view">' +
     icon(popup === 'big' ? 'close' : 'fit', 17) +
     '</button></div>' +
     '<div class="aimTools bot">' +
@@ -1076,7 +1089,7 @@ function viewer(state=currentFrame()) {
     controls +
     '</div>' +
     '<span class="renderTag">' +
-    (photo ? (e.map==='dust2'?'CSAFAP · Original sheet':'CSAFAP')
+    (useCapture?'CS2 · Matching camera':e.local?(view==='spot'?'Lab · Stand & route':'Lab · Collision view'):photo ? (e.map==='dust2'?'CSAFAP · Original sheet':'CSAFAP')
      : (M().native?'CS2':'Render') + ' · ' + (isAim ?
         (e.chapter?'≈ Aim · ':'')+(lens?'4× lens':(e.instant ? (M().native?'1280':'1152') : (M().native?'896':'800'))+' px')
         : (view==='feet'?'Feet':(e.atRelease?'Release':'Stand')))) +
@@ -1118,7 +1131,7 @@ function showDetail() {
       '<div class="empty"><h2>Choose another throw</h2><p class="hint">Clear the filters to see all ' +
       M().items.length +
       ' lineups on ' +
-      M().name +
+      esc(M().name) +
       '.</p><button class="action" data-do="reset">Show all utility</button></div>';
     return;
   }
@@ -1152,7 +1165,7 @@ function showDetail() {
     : e.spawn && list.filter((v) => v.spawn === e.spawn).length > 1
       ? ' / ' + (e.src[0].includes('Instant') ? 'Instant guide' : 'Map guide')
       : '';
-  const credit=M().workshop?' · '+sourceLink(M())+' · Simulated':'';
+  const credit=e.local?' · <span class="localBadge">Local · Simulated</span>':M().workshop?' · '+sourceLink(M())+' · Simulated':'';
   const heading =
     '<div class="row titleRow"><div class="grow"><div class="cap">' +
     badge(e) +
@@ -1166,8 +1179,8 @@ function showDetail() {
     esc(title(e)) +
     '</h1></div>' + dualButton(e) + '<button data-do="info" class="iconBtn" title="Coordinates and guide" aria-label="Coordinates and guide">' +
     icon('pin', 18) +
-    '</button><button data-do="share" class="iconBtn" title="Copy lineup URL" aria-label="Copy lineup URL">' +
-    icon('link', 18) +
+    '</button><button '+(e.local?'data-do="sources" class="iconBtn" title="Local source" aria-label="Local source"':'data-do="share" class="iconBtn" title="Copy lineup URL" aria-label="Copy lineup URL"')+'>' +
+    icon(e.local?'layers':'link', 18) +
     '</button><button data-do="save" class="favorite ' +
     (star ? 'on' : '') +
     '" title="' +
@@ -1217,9 +1230,9 @@ function showDetail() {
     esc(e.prior?'After Window · W + jumpthrow (guide)':throwText) +
     '</strong></div></div>' +
     (note || extra ? '<p class="extra">' + [note, extra].filter(Boolean).join(' · ') + '</p>' : '') +
-    movementStrip(e) +
+    (e.local?localInstructions(e):movementStrip(e)) +
     compare +
-    (M().workshop?'<div class="source workshopSource">'+sourceLink(M(),true)+' · '+M().workshop.mode+'</div>':
+    (e.local?localCredit(e):M().workshop?'<div class="source workshopSource">'+sourceLink(M(),true)+' · '+M().workshop.mode+'</div>':
     '<div class="source"><span title="Guide source">CSAFAP · '+esc(source)+'</span></div>');
   d.scrollTop = 0;
   const el = d.querySelector('.shot.active');
@@ -1228,6 +1241,8 @@ function showDetail() {
       el.offsetLeft - el.parentElement.offsetLeft - el.parentElement.clientWidth * 0.38;
 }
 function preview(e) {
+  if(e.capture&&navigator.onLine)return '<img src="'+path(e.capture,'-small')+'" alt="Matched CS2 capture">'+cross;
+  if(e.local)return '<span class="localPreview">'+icon('target',22)+' Local</span>';
   if (e.card&&e.map==='train'&&[3,4].includes(e.spawn))
     return '<span class="thumbCrop">'+cropGraphic(e.card,title(e))+'</span>';
   if (!e.photo)
@@ -1251,6 +1266,9 @@ function position() {
     return;
   }
   p.hidden = false;
+  if(e.local){
+    p.innerHTML='<div><div class="cap">Start position</div><h3>'+e.pos.map(n=>Math.round(n)).join(' · ')+'</h3><span class="tiny">CS2 coordinates</span></div><button class="action" data-do="feet">Feet</button>';return;
+  }
   if (!e.spawn) {
     p.innerHTML =
       '<div><div class="cap">Position</div><h3>'+(e.atRelease?'Release point':'Foot placement')+'</h3><span class="tiny">Look straight down</span></div><button class="feetBtn" title="Show feet view" data-do="feet" style="background-image:url(' +
@@ -1345,21 +1363,22 @@ function draw() {
   $('#terrain').classList.toggle('on', terrain);
   $('#terrain').setAttribute('aria-pressed', String(terrain));
   $('#terrain').textContent = terrain ? 'Radar' : 'Terrain';
+  const radarMap=M().base||map;
   const parts = [
     '<img draggable="false" alt="' +
-      M().name +
+      esc(M().name) +
       ' radar" class="baseMap ' +
       (lower ? 'under' : '') +
       '" src="' +
-      map +
+      radarMap +
       '/radar.webp">',
   ];
   if (lower)
-    parts.push('<img draggable="false" alt="Lower level" class="baseMap" src="' + map + '/lower.webp">');
+    parts.push('<img draggable="false" alt="Lower level" class="baseMap" src="' + radarMap + '/lower.webp">');
   if (terrain)
     parts.push(
       '<img draggable="false" alt="Textured overhead map" class="baseMap terrain" src="' +
-        map +
+        radarMap +
         '/' +
         (lower ? 'basement' : 'terrain') +
         '.webp?v=3">',
@@ -1368,8 +1387,13 @@ function draw() {
   if(meta.floors){
     const floor=meta.floors[Number(lower)];
     parts.length=0;
-    parts.push('<img draggable="false" alt="'+esc(M().name+' · '+floor.label)+'" class="baseMap" src="'+map+'/'+floor.radar+'.webp">');
-    if(terrain)parts.push('<img draggable="false" alt="Textured overhead map" class="baseMap terrain" src="'+map+'/'+floor.terrain+'.webp">');
+    parts.push('<img draggable="false" alt="'+esc(M().name+' · '+floor.label)+'" class="baseMap" src="'+radarMap+'/'+floor.radar+'.webp">');
+    if(terrain)parts.push('<img draggable="false" alt="Textured overhead map" class="baseMap terrain" src="'+radarMap+'/'+floor.terrain+'.webp">');
+  }
+  if(M().custom&&!M().base){
+    parts.length=0;
+    const g=M().items[0],slice=Math.round((active||g).pos[2]+96);
+    parts.push(localCanvas(g,'radar',1,2,slice));
   }
   const background = parts.join('');
   parts.length = 0;
@@ -1725,6 +1749,7 @@ function renderRef() {
 }
 
 function sheet(team = side, sort = sheetSort) {
+  if(M().custom)return;
   if(M().workshop)return M().pictures.CT||M().pictures.T?workshopSheet():undefined;
   sheetSort = sort;
   sheetSide = team;
@@ -1835,7 +1860,7 @@ function sheet(team = side, sort = sheetSort) {
   );
 }
 function saved() {
-  const list = [...fav].reverse().map((k) => byID.get(k));
+  const list = [...fav].reverse().map((k) => byID.get(k)).filter(Boolean);
   const extras=mapShelf.thera.filter(r=>mapShelf.saved.has(r.key)).map(r=>
     '<button class="savedRow" data-thera="'+r.key+'"><img src="/thera/cover-small.webp" alt=""><span class="grow"><strong>Thera · '+mapShelf.title(r)+'</strong><span class="sideTag CT">CT</span> Smoke angle</span>'+icon('right')+'</button>').join('');
   const contents = extras + list
@@ -1866,7 +1891,7 @@ function saved() {
       '</div>',
   );
 }
-const Mname = (e) => maps[e.map].name;
+const Mname = (e) => catalog[e.map].name;
 function help() {
   const keys = [
     ['Search this map', '/'],
@@ -1997,6 +2022,7 @@ function execute(cmd, b) {
     case 'spot':
     case 'feet':
     case 'aim':
+    case 'lab':
       if (!active) break;
       view = cmd;
       mag = 1;
@@ -2006,11 +2032,13 @@ function execute(cmd, b) {
       if (fav.has(active.id)) fav.delete(active.id);
       else fav.add(active.id);
       store('saved', [...fav]);
-      $('#savedCount').textContent = fav.size + mapShelf.saved.size;
+      $('#savedCount').textContent = favoriteCount();
       directory(false);
       showDetail();
       break;
+    case 'sources': $('#sourceManager').click();break;
     case 'share': {
+      if(active?.local)return;
       const url = new URL((playersOn()?'spawns':'radar') + '#' + active.id,document.baseURI).href;
       const fallback = () =>
         openPopup(
@@ -2178,7 +2206,7 @@ query.addEventListener('input', () => {
   if (!active) res.scrollTop = 0;
 });
 document.addEventListener('keydown', (ev) => {
-  if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('.sourcePanel[open]')) return;
   const k = ev.key.toLowerCase();
   if (ev.target instanceof HTMLInputElement) {
     if (ev.target === query && k === 'escape') {
@@ -2295,11 +2323,13 @@ document.addEventListener('visibilitychange', () => {
     position();
   }
 });
-refresh({ scroll: true });
+const openingLocal=String(initialHash||(!entry||entry==='radar'?last.id:'')).startsWith('local-');
+if(!openingLocal)refresh({ scroll: true });
 
 // The current guide opens on the corresponding instant sheet where possible.
 const sheetKeys = {"0ee7b29cdc":"mirage-T-window","ce49ad02ba":"mirage-T-window","3910ff4493":"mirage-T-window","7b38f3c158":"mirage-T-window","e28db6c979":"mirage-T-window","mirage-BShortBoost-1-5":"mirage-T-b-short-boost","mirage-BShortBoost-2-3":"mirage-T-b-short-boost","mirage-BShortBoost-3-2":"mirage-T-b-short-boost","mirage-BShortBoost-4-1":"mirage-T-b-short-boost","mirage-BShortBoost-5-0":"mirage-T-b-short-boost","f15ffde953":"mirage-T-connector","mirage-Con-2-3":"mirage-T-connector","0ef1434d38":"mirage-T-connector","mirage-Con-4-1":"mirage-T-connector","5398c42511":"mirage-T-connector","mirage-TopCon-1-5":"mirage-T-top-connector","mirage-TopCon-2-3":"mirage-T-top-connector","68a30064a2":"mirage-T-top-connector","d14f3967f4":"mirage-T-top-connector","mirage-TopCon-5-0":"mirage-T-top-connector","a3c40d2edb":"mirage-T-top-mid","9b3973f449":"mirage-T-top-mid","da6579abdb":"mirage-T-top-mid","443bb3784f":"mirage-T-top-mid","46882be203":"mirage-T-top-mid","astwalk2":"mirage-CT-astralis","astwalk4":"mirage-CT-astralis","9b45e5a292":"mirage-CT-astralis","astwalk5":"mirage-CT-astralis","be214275be":"ancient-T-window","2fadde1cff":"ancient-T-window","6c6ed4ebe7":"ancient-T-window","a224829585":"ancient-T-window","1e9430fafa":"ancient-T-window","ae82b2ee10":"ancient-T-a-rush-donut","7f16d6e943":"ancient-T-a-rush-donut","72e9537684":"ancient-T-a-rush-donut","038c8d73c5":"ancient-T-a-rush-donut","3910c5cf21":"ancient-T-a-rush-donut","bfee767fde":"ancient-T-anti-elbow-fire","ancient-Cave-1-3":"ancient-T-cave","ancient-Cave-2-0":"ancient-T-cave","ancient-Cave-3-4":"ancient-T-cave","ancient-Cave-4-2":"ancient-T-cave","662c9ad3d1":"ancient-T-cave","ancient-Cave-5-5":"ancient-T-cave","3018c910eb":"ancient-T-extinguish","4b79867c66":"ancient-T-extinguish","ancient-Extinguish-4-1":"ancient-T-extinguish","80344d4585":"ancient-T-extinguish","ancient-Extinguish-5-2":"ancient-T-extinguish","ancient-MidDonut-1-3":"ancient-T-mid-donut","ancient-MidDonut-2-0":"ancient-T-mid-donut","ancient-MidDonut-3-4":"ancient-T-mid-donut","ancient-MidDonut-4-2":"ancient-T-mid-donut","ancient-MidDonut-5-5":"ancient-T-mid-donut","74a76980a5":"ancient-T-mid-donut","314b8f6062":"ancient-CT-b-doors","133ddf8ca9":"ancient-CT-b-doors","6600eeecf5":"ancient-CT-b-doors","6943bc36eb":"ancient-CT-b-doors","e57fa3cb82":"ancient-CT-b-doors","db6ac3a684":"ancient-CT-a-main","0478822ddd":"ancient-CT-a-main","5b378f7da9":"ancient-CT-a-main","ancient-Elbow-1-0":"ancient-CT-elbow","ancient-Elbow-2-1":"ancient-CT-elbow","ancient-Elbow-3-2":"ancient-CT-elbow","ancient-Elbow-4-3":"ancient-CT-elbow","ancient-Elbow-5-4":"ancient-CT-elbow","9c9e84c2e5":"ancient-CT-mid","9f69e18b2a":"ancient-CT-mid","e5a1405356":"ancient-CT-mid","17c04a6ee1":"ancient-CT-mid","414accec4b":"ancient-CT-mid","7d00a1722d":"ancient-CT-mid","6ae490d6b1":"inferno-T-setups","456083a528":"inferno-T-setups","7b1aeb1045":"inferno-T-setups","8710451267":"inferno-T-setups","a1e5b5a271":"inferno-CT-faze","dc6f721fef":"inferno-CT-faze","17a67695e7":"inferno-CT-faze","3ae031cabf":"inferno-CT-faze","bdca9f32da":"inferno-CT-faze","e6f1bebdc7":"inferno-CT-faze","662bd79e91":"inferno-CT-half-wall","f519e5af7e":"inferno-CT-half-wall","32e12047e1":"inferno-CT-half-wall","341c922300":"inferno-CT-half-wall","62e21d2867":"inferno-CT-half-wall","b0ffe1b902":"dust2-T-mid","dea0b10505":"dust2-T-mid","147acbca96":"dust2-T-mid","25bc90ee24":"dust2-T-mid","942b17fd4c":"dust2-T-mid","513ef9b2f8":"dust2-T-mid","30a42aea9f":"dust2-T-mid","d83056d18d":"dust2-T-b-doors","afa32e90ca":"dust2-T-b-doors","2216385e15":"dust2-CT-setups","6232ae19cc":"dust2-CT-setups","c0472115df":"dust2-CT-setups","7e62f7f97d":"dust2-CT-setups","77c1e54287":"anubis-T-window","f614676992":"anubis-T-window","eae74ea1f3":"anubis-T-window","923edfd3e4":"anubis-T-window","5e0e21cd2c":"anubis-T-window","db23eae89d":"anubis-T-window","6367742c9d":"anubis-T-window","f7b896015a":"anubis-T-window","72f3fcbf88":"anubis-T-window","e16fda27f2":"anubis-T-window","c805b1e412":"anubis-T-window","caa6f1dcca":"anubis-T-dark","2f6dd721b5":"anubis-T-dark","1c81bfe258":"anubis-T-dark","ccaa5a6b71":"anubis-T-dark","42373e9f51":"anubis-T-dark","449dfba0f3":"anubis-T-dark","b941195c82":"anubis-T-dark","bd7c3b6d2a":"anubis-T-dark","7d795b9753":"anubis-T-dark","4bac57f86a":"anubis-T-dark","b2770063e1":"anubis-T-dark","6e82c01e66":"anubis-CT-rugs","09af6c27b1":"anubis-CT-rugs","401df423e5":"anubis-CT-rugs","29520e6355":"anubis-CT-rugs","e115517530":"anubis-CT-t-stairs","d71170233f":"anubis-CT-t-stairs","33ac2122de":"anubis-CT-t-stairs","d99489150e":"anubis-CT-t-stairs","e349d355a6":"anubis-CT-t-stairs","ba32d14ddf":"anubis-CT-t-stairs","2bbb6809d4":"anubis-CT-t-stairs","f01415ead9":"nuke-T-heaven","9636eb6624":"nuke-T-heaven","02b14e2446":"nuke-T-heaven","69d5aecf99":"nuke-T-heaven","622975beb1":"nuke-T-heaven","ef97d18100":"nuke-T-heaven","98e8fd939d":"nuke-T-heaven","0c065ce256":"nuke-T-heaven","4e1c97295d":"nuke-T-vent-rush","717ede2526":"nuke-T-vent-rush","62ade07a72":"nuke-T-vent-rush","f642468b16":"nuke-T-vent-rush","a9f8238b82":"nuke-T-vent-rush","efa62875cb":"nuke-T-vent-rush","5e5e66a4ad":"nuke-T-vent-rush","82c653fd26":"nuke-T-vent-rush","27de3e2ece":"nuke-CT-lobby","939ee034e0":"nuke-CT-lobby","014c1b8cd6":"nuke-CT-lobby","669bdb9946":"overpass-T-setups","af647ce026":"overpass-T-setups","1daebe6295":"overpass-T-setups","5f10bff607":"overpass-T-setups","1da1fe8f67":"overpass-CT-monster","994a76345e":"overpass-CT-monster","fb5fa45edf":"overpass-CT-monster","85a6104553":"overpass-CT-monster","0ddd93ec75":"overpass-CT-monster","4e3a510648":"overpass-CT-mid-fire","1ba14a281f":"overpass-CT-mid-fire","e34931ed58":"overpass-CT-mid-fire","ad0f2eb8c5":"overpass-CT-mid-fire","dafaee5f9d":"overpass-CT-mid-fire","cf9f6c3453":"overpass-CT-mid-fire","4bc02ddf53":"overpass-CT-mid-fire","d695d1d4e7":"overpass-CT-mid-fire","5e34423b2a":"overpass-CT-mid-fire","063dbb641d":"overpass-CT-mid-fire","13059af5d5":"train-T-gate","0745f69def":"train-T-gate","12b14cdadb":"train-T-gate","f106318a2c":"train-T-gate","train-sheet-Gate-6":"train-T-gate","2bf045e8e8":"train-T-bombtrain-1","114cf22ce0":"train-T-bombtrain-1","d2ffc5bcb7":"train-T-bombtrain-2","bd3658afd9":"train-T-bombtrain-2","020740ca22":"train-T-sandwich","8206d430ab":"train-T-sandwich","4e72281c36":"train-T-sandwich","2e835afd01":"train-T-sandwich","c0a8d9c57d":"train-CT-a-main","ea74134bb0":"train-CT-a-main","3bff583f6c":"train-CT-a-main","a2bd30b046":"cache-T-boost","8bc7d8e03c":"cache-T-boost","178c9c24b7":"cache-T-boost","a41a71cf96":"cache-T-boost","9b164cadc3":"cache-T-boost","16594b5037":"cache-T-boost","f0629591d7":"cache-T-b-cross","c8ac9018e6":"cache-CT-setups","0b8655c738":"cache-CT-setups","08d6b190f2":"cache-CT-setups","f5f52cb8d6":"cache-CT-setups","0cd2c92bab":"vertigo-T-setups","0bbb83e9a9":"vertigo-T-setups","f204d09a55":"vertigo-T-setups","0958c036dc":"vertigo-T-setups","c4530b2d2a":"vertigo-CT-setups","1890477336":"vertigo-CT-setups","33ce1a0485":"vertigo-CT-setups","8b06b8785c":"vertigo-CT-setups","mirage-T":"mirage-T-window","mirage-CT":"mirage-CT-astralis","ancient-T":"ancient-T-window","ancient-CT":"ancient-CT-b-doors","inferno-T":"inferno-T-setups","inferno-CT":"inferno-CT-faze","dust2-T":"dust2-T-mid","dust2-CT":"dust2-CT-setups","anubis-T":"anubis-T-window","anubis-CT":"anubis-CT-rugs","nuke-T":"nuke-T-heaven","nuke-CT":"nuke-CT-lobby","overpass-T":"overpass-T-setups","overpass-CT":"overpass-CT-monster","train-T":"train-T-gate","train-CT":"train-CT-a-main","cache-T":"cache-T-boost","cache-CT":"cache-CT-setups","vertigo-T":"vertigo-T-setups","vertigo-CT":"vertigo-CT-setups"};
 function quickSheets(){
+ if(M().custom)return;
  if(map==='italy'||map==='theraguide')return workshopSheet();
  if(M().workshop){location.assign('/quick');return}
  const team=active?.side || (side==='both'?'T':side);
@@ -2312,6 +2342,7 @@ function quickSheets(){
 $('#qbutton').addEventListener('click',quickSheets);
 
 function openPicker(){
+ if(M().custom)return;
  if(map==='italy'||map==='theraguide'){
    mode='instant';photoPanel=true;subset=null;side='both';kind='all';query.value='';
    refresh({reset:true,scroll:true});return
@@ -2324,8 +2355,8 @@ $('#picker').onclick=openPicker;
 
 function syncMapShelf(){
   mapShelf.sync();
-  mapShelf.draw(map,maps);
-  $('#savedCount').textContent = fav.size + mapShelf.saved.size;
+  mapShelf.draw(map,catalog);
+  $('#savedCount').textContent = favoriteCount();
 }
 addEventListener('pageshow',syncMapShelf);
 addEventListener('storage',e=>{if(['throwline.theraStars','throwline.showMoreGuides'].includes(e.key))syncMapShelf()});
@@ -2335,6 +2366,9 @@ function sourceLink(m,long=false){
  return '<a class="workshopLink" href="https://steamcommunity.com/sharedfiles/filedetails/?id='+w.id+'" target="_blank" rel="noopener noreferrer" title="'+esc(w.title)+'">'+(long?'Steam Workshop · ':'')+(w.title.startsWith('(OUTDATED)')?'Older guide · ':'')+esc(w.creator)+' ↗</a>';
 }
 function updateWorkshop(){
+ const custom=!!M().custom;
+ $('#picker').hidden=$('#qbutton').hidden=custom;
+ $('#terrain').hidden=custom&&!M().base;
  const m=M(),w=m.workshop,italy=map==='italy',thera=map==='theraguide',general=!!w&&!italy&&!thera;
  let angles=$('#theraAngles');
  if(!angles){
@@ -2348,18 +2382,22 @@ function updateWorkshop(){
  }
  angles.hidden=!thera;
  $('#maps').dataset.pool=w?'1':'0';
- $('#mode [data-value=instant]').hidden=general;
- $('#sheet').hidden=general;
- $('#localLines').hidden=!!w&&!m.freeLines.length;
+ $('#mode [data-value=instant]').hidden=general||custom;
+ $('#sheet').hidden=general||custom;
+ $('#localLines').hidden=custom||!!w&&!m.freeLines.length;
  $('#side [data-value=T]').hidden=thera&&mode==='instant';
  $('#side [data-value=CT]').hidden=italy&&mode==='instant';
  $('#types').querySelectorAll('button').forEach(button=>{
    button.hidden=!!w&&button.dataset.value!=='all'&&!m.items.some(e=>(mode!=='instant'||e.instant)&&type(e)===button.dataset.value);
  });
+ const imported=m.items.filter(i=>i.local).length;
+ if(custom)$('#credit').textContent='Local  /  '+m.name+' · '+imported+' simulated lineups';
+ else if(imported&&!w)$('#credit').textContent='CSAFAP  /  '+m.name+' · '+maps[map].items.length+' built in · '+imported+' local';
  if(!w)return;
- $('#credit').innerHTML=sourceLink(m,true)+'  /  '+esc(m.name)+' · '+m.items.length+' lineups';
+ $('#credit').innerHTML=sourceLink(m,true)+'  /  '+esc(m.name)+' · '+maps[map].items.length+' lineups'+(imported?' · '+imported+' local':'');
 }
 function workshopInfo(e){
+ if(e.local)return localCredit(e)+localInstructions(e);
  const w=M().workshop;
  if(!w)return '';
  const details=w.mapId?
