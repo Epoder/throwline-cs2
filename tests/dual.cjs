@@ -9,7 +9,7 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
  const badge=async label=>{
    const button=q('#detail .dualOpen');
    a.equal(await button.locator('.dualBadge').textContent(),label);
-   a.equal(await button.evaluate(b=>b.classList.contains('hasPreset')),label!=='Custom');
+   a.equal(await button.evaluate(b=>b.classList.contains('hasPreset')),label!=="+ Custom");
    a.equal(await button.getAttribute('aria-keyshortcuts'),'D');
  };
  const exit=async()=>{await key('Escape');await p.locator('#modal').waitFor({state:'hidden'})};
@@ -53,7 +53,7 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
     await shot(id);await exit();
   }
   console.log('Three other guided pairs OK');
-  await go('12b14cdadb');await badge('Custom');await dual();await shot('picker');
+  await go('12b14cdadb');await badge('+ Custom');await dual();await shot('picker');
   await p.locator('.dualPicker input').fill('Sandwich');await click('.dualResults button');await click(btn(0,'[data-do=aim]'));await hd(0);await hd(1);
   await q('.dualView .gateEnd').waitFor();await shot('train');
   await click(btn(0,'[data-factor="8"]'));await click(btn(1,'[data-do=feet]'));
@@ -61,7 +61,7 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
   await click(btn(0,'.gateInset'));await q('.dualView .gateEnd').waitFor();
   await click('[data-swap]');a.equal(await p.evaluate(()=>dual.frames[1].active.id),'12b14cdadb');
   await click('[data-swap]');await exit();
-  await p.reload();await badge('Custom');await dual();a.equal(await p.locator('.dualMedia').count(),2);await exit();
+  await p.reload();await badge('+ Custom');await dual();a.equal(await p.locator('.dualMedia').count(),2);await exit();
   await go('astwalk2');await key('d');await p.locator('.dualPicker input').fill('astralis');await click('[data-lineup="astwalk4"]');
   for(const i of [0,1]){await click(btn(i,'[data-do=aim]'));await click(btn(i,'[data-factor="8"]'));await hd(i);a.ok(await q(btn(i,'.walkTick')).isVisible())}
   await shot('walk');

@@ -20,3 +20,7 @@ Warden | [Warden Nades Dump by whatanoob](https://steamcommunity.com/sharedfiles
 Palais | [Some basic nades for Palais](https://steamcommunity.com/sharedfiles/filedetails/?id=3387337382) | MATHEMANN
 
 Map art includes [CS2 map icons](https://github.com/MurkyYT/cs2-map-icons). [Thera](https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565) is by FMPONE and MF_Kitten. Counter-Strike 2 and its game assets belong to Valve and their respective creators. Workshop content and screenshots retain their original rights. This is an unofficial, noncommercial reference.
+
+## Guide Lab
+
+The local VPK physics reader uses the binary KV3 and geometry layouts documented by [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat) (MIT). Zstandard decompression uses [fzstd 0.1.1](https://github.com/101arrowz/fzstd) by Arjun Barrett (MIT). License notices are included in `site/lab-map.js` and `site/fzstd.js`. The built-in practice courtyard uses original procedural geometry. Local map packages and personal guides are outside this repository.

@@ -324,7 +324,7 @@ function dualPreset(e){
 }
 function dualButton(e){
   const count=dualPreset(e)?.count||0;
-  const label=count ? count+(count===1?' preset':' presets') : 'Custom';
+  const label=count ? count+(count===1?' preset':' presets') : '+ Custom';
   const hint=count ? 'Open a preset sequence' : 'Choose a second throw or reopen your custom pair';
   return '<button data-do="dual" class="dualOpen'+(count?' hasPreset':'')+'" title="'+hint+' (D)" aria-keyshortcuts="D">'+
     '<svg viewBox="0 0 20 18" width="17" height="16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><rect x="1" y="2" width="7" height="14" rx="1.5"/><rect x="12" y="2" width="7" height="14" rx="1.5"/></svg>'+

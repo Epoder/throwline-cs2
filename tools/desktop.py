@@ -25,6 +25,7 @@ for f in src.rglob('*'):
   s=s.replace('<link rel="stylesheet" href="/offline.css"><script defer src="/offline.js"></script>','')
   s=s.replace('href="/thera/utility"','href="radar.html#'+data['theraguide']['items'][0]['id']+'"')
   s=s.replace('href="/"','href="index.html"')
+  s=s.replace('href="/lab"','href="lab.html"')
   s=s.replace('href="/','href="').replace('src="/','src="')
  if f.name=='maps.js':
   s=s.replace("location.pathname+location.hash","location.pathname.split('/').pop()+location.hash")

@@ -2344,3 +2344,8 @@ dialog.steps{width:min(94vw,1150px);max-width:96vw}
  .dualFoot{padding:.7rem}
  .dualView .dualChoices span:not(:first-child){flex:1 0 98%}
 }
+
+.labLink{height:2.5rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#9bd8fc;background:#162832;border:1px solid #365669;border-radius:.42rem;text-decoration:none;padding:0 .72rem;font-size:.95rem;font-weight:650}
+.labLink svg{margin-right:.42rem}.labLink span{margin-right:.26em}.labLink:hover{border-color:currentColor}
+@media(max-width:1300px){.labLink span{display:none}}
+@media(max-width:980px){.labLink{padding:0 .5rem}.labLink svg{display:none}}

@@ -26,11 +26,25 @@ Choose a map, select Instants or All utility, and use the radar, spawn photo or 
 | Z | Change zoom |
 | ? | Show the remaining shortcuts |
 
-The **Dual** button shows a lime badge with the number of preset sequences for the selected lineup. A gray **Custom** badge means you can choose a second throw or reopen your last custom pair for that lineup.
+The **Dual** button shows a lime badge with the number of preset sequences for the selected lineup. A gray **+ Custom** badge lets you choose a second throw or reopen your last custom pair for that lineup.
 
 Dual view shows the first throw on the left and the follow-up on the right. You can zoom each panel separately. Mirage and Ancient Window-first pairs use the numbered sheet for the second throw. Some targets also have a direct aim from spawn. Follow the method under each image. Two-smoke sequences require another smoke. On narrow screens the two steps stack in order.
 
 Use Custom pair or Change to choose other lineups on the same map. A custom pair is a visual reference. Check where each throw starts before practicing it. Map updates can move landmarks. See [guide credits](CREDITS.md) for attribution and original sources.
+
+## Guide Lab (experimental)
+
+[Open Guide Lab](https://throwline-cs2.pages.dev/lab) from the viewer header. It starts with a small practice courtyard. You can try **Test all**, change the release settings, and compare the top and side views without loading any files.
+
+1. Select **Open map & guide**. Choose the playable map VPK from `game/csgo/maps` or a Steam Workshop map folder under `steamapps/workshop/content/730`. Select the directory VPK and numbered parts together for a split package.
+2. Select a matching local or Workshop grenade annotation file in text KV3 format, often under `game/csgo/annotations/local`. Alternatively, select **Enter coordinates** to test a throw from a known position with an optional target.
+3. Choose a throw to simulate it, or use **Test all** to check the whole guide. Top shows contact points and a target ring. Adjust the cut height to see below roofs. Side plots height along the aim direction. Select **Simulate** after editing the release assumptions. **Reset** restores the original values for that throw.
+
+Guide Lab reads files locally. The main catalog, saved lineups and offline map packs stay separate. Imports last for the session by default. Select **Keep** to store the original guide or manual coordinates and the compressed physics block in this browser. The same map and guide filename replaces its previous saved copy. Release edits are temporary. Use **Saved locally** to reopen a copy or select **Remove** and confirm. Clearing browser data also clears local copies.
+
+The renderer shades the static collision mesh using illustrative lighting. Expect differences from game captures, especially decorative props, wires, textures and moving objects. The experimental model uses a swept grenade box, a 64-step-per-second trajectory, estimated throw strength, gravity, rebounds and fuse times. It treats glass as solid and estimates straight-line approach and jump timing. Results compare the predicted endpoint to a unique destination in 3D using the guide radius or an 80-unit default. A missing target, a blocked release or a smoke that fails to settle stays unscored. Verify timing and actual results in CS2 practice.
+
+The reader supports current VPK v1/v2 packages with static world physics in binary KV3 v4/v5, including LZ4 and Zstandard. The lab limits guide files to 4 MiB and 1,500 throws. Large or unsupported maps can exceed browser memory or the lab's geometry limits. Use a desktop browser if the Steam file picker cannot select all the parts. The sample and smoke tests run with `node tests/lab.cjs`. With Node 24+, you can also run `node tests/lab.cjs guide.txt map.vpk` against your own files.
 
 ## Code and assets
 

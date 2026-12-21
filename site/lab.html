@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow,noimageindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Guide Lab · Throwline</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="lab.css">
+  <script defer src="fzstd.js"></script><script defer src="lab-map.js"></script>
+  <script defer src="lab-sim.js"></script><script defer src="lab-render.js"></script>
+  <script defer src="lab-engine.js"></script><script defer src="lab.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html" aria-label="Back to Throwline"><img src="mark.svg" alt="" width="34">THROWLINE</a>
+    <h1>Guide Lab</h1><span class="tag warn">Experimental</span>
+    <a class="back" href="index.html">← Back to lineups</a>
+  </header>
+  <main>
+    <div class="tools">
+      <div class="identity"><small id="source">Sample map</small><h2 id="map">Courtyard</h2></div>
+      <span class="file" id="file"></span>
+      <div class="actions"><button id="manage">Saved locally</button><button id="import" class="primary">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg>Open map &amp; guide</button></div>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="layout" id="workspace">
+      <aside class="card">
+        <div class="row"><h3>Throws <span id="count"></span></h3><button id="all">Test all</button></div>
+        <input id="query" type="search" aria-label="Search throws" placeholder="Search throws" autocomplete="off">
+        <div id="list"></div>
+        <div id="summary"></div>
+      </aside>
+      <section id="detail" class="card">
+        <div class="row">
+          <div class="grow"><small id="type"></small><h2 id="title"></h2></div>
+          <button id="prev" aria-label="Previous throw">←</button><button id="next" aria-label="Next throw">→</button>
+        </div>
+        <div class="visual">
+          <div>
+            <div class="stage">
+              <canvas id="aim" width="1280" height="720" aria-label="Aim view from the start position"></canvas>
+              <span class="stamp">Collision view</span>
+              <div class="zoom"><button id="mark" aria-pressed="true">Guide</button><button data-zoom="1" aria-pressed="true">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button></div>
+            </div>
+            <p class="notes" id="instructions"></p>
+          </div>
+          <div>
+            <div class="stage">
+              <canvas id="plan" width="800" height="800" aria-label="Overhead view of the simulated path and guide target"></canvas>
+              <div class="zoom pathViews"><button id="overhead" aria-pressed="true">Top</button><button id="profile" aria-pressed="false">Side</button></div>
+            </div>
+            <label class="slice" id="cut">Cut height <input id="slice" type="range" min="-128" max="480" step="8" value="96" title="Adjust height to see below roofs"><output id="height">+96</output></label>
+            <div class="slice" id="elevation" hidden>Height vs. distance along the aim direction</div>
+          </div>
+        </div>
+        <div class="legend"><span>● Start</span><span>◆ Bounce</span><span>◎ Target</span><span>✚ End</span></div>
+        <div class="metrics">
+          <div><small>Simulation</small><strong id="result"></strong></div>
+          <div><small>Target offset</small><strong id="error"></strong></div>
+          <div><small>Contacts</small><strong id="hits"></strong></div>
+          <div><small>Flight</small><strong id="time"></strong></div>
+        </div>
+        <p id="reason"></p>
+        <form id="tune">
+          <div class="row"><h3>Release settings</h3><button type="button" id="reset">Reset</button></div>
+          <div class="controls">
+            <label>Strength<select id="strength"><option value="1">Left click</option><option value="0.5">Both</option><option value="0">Right click</option></select></label>
+            <label>Movement<select id="move"><option value="still">Still</option><option value="step">Step</option><option value="walk">Walk</option><option value="run">Run</option></select></label>
+            <label>Direction<select id="direction"><option value="0">Forward</option><option value="90">Left</option><option value="-90">Right</option><option value="180">Back</option></select></label>
+            <label>Travel (u)<input id="distance" type="number" step="any" min="0" max="512" required></label>
+            <label>Speed (u/s)<input id="speed" type="number" step="any" min="0" max="300" required></label>
+            <label>Pitch °<input id="pitch" type="number" step="any" min="-90" max="90" required></label>
+            <label>Yaw °<input id="yaw" type="number" step="any" min="-360" max="360" required></label>
+          </div>
+          <div class="apply">
+            <label><input id="jump" type="checkbox"> Jumpthrow</label>
+            <label><input id="crouch" type="checkbox"> Crouch</label>
+            <button type="submit" class="primary">Simulate</button>
+          </div>
+        </form>
+        <details><summary>Coordinates and model limits</summary><pre id="positions"></pre>
+          <p>Distances use Source units (u). A collision model with 64 steps per second estimates the path, bounces and fuse. The guide’s radius determines the result, with an 80 u fallback. A missing or ambiguous destination leaves the throw unscored.</p>
+          <p>Lighting is illustrative. The mesh can omit props, cables, painted details and moving doors. Glass stays solid. Movement is estimated as a straight run-up, with no player collision or subtick timing model. Check tricky throws in CS2 practice.</p>
+        </details>
+      </section>
+    </div>
+    <footer>Guide Lab stays separate from your main lineups. Files stay on this device. <button id="sample">Load sample</button></footer>
+  </main>
+  <dialog id="openDialog" aria-labelledby="openHeading">
+    <div class="row"><h2 id="openHeading">Open a local guide</h2><button data-close aria-label="Close">×</button></div>
+    <form id="files">
+      <label class="drop">1 · CS2 map <input id="vpk" type="file" multiple accept=".vpk"><span id="reuse"></span></label>
+      <label class="drop">2 · Throw source<select id="inputMode"><option value="guide">Local or Workshop guide</option><option value="manual">Enter coordinates</option></select></label>
+      <div id="fromGuide"><label class="drop">CS2 guide<input id="guide" type="file" accept=".txt,.kv3" required></label>
+      <p>Choose the matching map from <code>game/csgo/maps</code> and a guide from <code>game/csgo/annotations/local</code>. For Workshop maps, select the VPK or the <code>_dir.vpk</code> and all numbered parts together.</p>
+      <p>Use a text guide with grenade annotations. You can also drop the files on this page.</p></div>
+      <div id="fromManual" hidden>
+        <label class="drop">Grenade<select id="grenade"><option>smoke</option><option>flash</option><option>he</option><option>molotov</option><option>incendiary</option></select></label>
+        <label class="drop">Feet position · X Y Z<input id="origin" type="text" maxlength="100" placeholder="0 0 0"></label>
+        <label class="drop">Aim · pitch and yaw in degrees<input id="angles" type="text" maxlength="100" placeholder="-18 0"></label>
+        <label class="drop">Optional target · X Y Z<input id="goal" type="text" maxlength="100" placeholder="1190 0 2"></label>
+        <p>Use space-separated numbers in map coordinates. Adjust movement and throw strength after opening.</p>
+      </div>
+      <label class="remember"><input id="remember" type="checkbox"> Keep this guide and map physics on this device</label>
+      <p id="fileError" role="alert"></p>
+      <button class="primary" type="submit">Open in Guide Lab</button>
+    </form>
+  </dialog>
+  <dialog id="savedDialog" aria-labelledby="savedHeading">
+    <div class="row"><h2 id="savedHeading">Saved on this device</h2><button data-close aria-label="Close">×</button></div>
+    <p>Open a saved guide offline or remove its copy from this browser. Original files stay on disk.</p><div id="savedList"></div>
+  </dialog>
+</body></html>
