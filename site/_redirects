@@ -131,3 +131,11 @@
 /grail /radar#fd4da2bfbd 302
 /warden /radar#19f8492409 302
 /palais /radar#683b811bdc 302
+/archive / 302
+/archive.html / 302
+/archive/* / 302
+/library / 302
+/library/* / 302
+/replay / 302
+/replay.html / 302
+/replay/* / 302
