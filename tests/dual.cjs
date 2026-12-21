@@ -6,6 +6,12 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
  const go=async id=>{await p.goto(base+'spawns#'+id);await p.waitForFunction(k=>active.id===k,id);await q('#detail .viewer').waitFor()};
  const btn=(i,sel)=>'[data-panel="'+i+'"] '+sel;
  const dual=async()=>{await click('.dualOpen');await q('.dualGrid').waitFor()};
+ const badge=async label=>{
+   const button=q('#detail .dualOpen');
+   a.equal(await button.locator('.dualBadge').textContent(),label);
+   a.equal(await button.evaluate(b=>b.classList.contains('hasPreset')),label!=='Custom');
+   a.equal(await button.getAttribute('aria-keyshortcuts'),'D');
+ };
  const exit=async()=>{await key('Escape');await p.locator('#modal').waitFor({state:'hidden'})};
  const hd=i=>q(btn(i,'img[data-detail=hd]')).waitFor();
  async function ready(){
@@ -15,6 +21,7 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
  }
  try{
   await go('ce49ad02ba');
+  await badge('3 presets');
   a.equal(await p.locator('a[href^="/archive"],#replayLink,#replayFallback').count(),0);
   await shot('main');
   await dual();await hd(0);await ready();await shot('mirage');
@@ -36,17 +43,17 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
     await exit()
   }
   console.log('All 17 sheet pairs, exact follow-up images and ordered throws OK');
-  await go('74a76980a5');await key('d');await click('.comboActions [data-combo*="03-mid-donut"]');
+  await go('74a76980a5');await badge('2 presets');await key('d');await click('.comboActions [data-combo*="03-mid-donut"]');
   await hd(0);await ready();await shot('ancient');
   a.ok(await q('.dualMedia .motionLayer').isVisible());
   await exit();
   for(const [id,pair] of [['bc7171c02c',['daa19e75cf','bc7171c02c']],['c44562bfc9',['2548d3994a','c44562bfc9']],['ef20b716e6',['ef20b716e6','ef20b716e6']]]){
-    await go(id);await dual();await hd(0);await hd(1);
+    await go(id);await badge('1 preset');await dual();await hd(0);await hd(1);
     a.deepEqual(await p.evaluate(()=>dual.frames.map(f=>f.active.id)),pair);
     await shot(id);await exit();
   }
   console.log('Three other guided pairs OK');
-  await go('12b14cdadb');await dual();await shot('picker');
+  await go('12b14cdadb');await badge('Custom');await dual();await shot('picker');
   await p.locator('.dualPicker input').fill('Sandwich');await click('.dualResults button');await click(btn(0,'[data-do=aim]'));await hd(0);await hd(1);
   await q('.dualView .gateEnd').waitFor();await shot('train');
   await click(btn(0,'[data-factor="8"]'));await click(btn(1,'[data-do=feet]'));
@@ -54,13 +61,13 @@ const a=require('node:assert/strict'),start=require('./context.cjs');
   await click(btn(0,'.gateInset'));await q('.dualView .gateEnd').waitFor();
   await click('[data-swap]');a.equal(await p.evaluate(()=>dual.frames[1].active.id),'12b14cdadb');
   await click('[data-swap]');await exit();
-  await p.reload();await dual();a.equal(await p.locator('.dualMedia').count(),2);await exit();
+  await p.reload();await badge('Custom');await dual();a.equal(await p.locator('.dualMedia').count(),2);await exit();
   await go('astwalk2');await key('d');await p.locator('.dualPicker input').fill('astralis');await click('[data-lineup="astwalk4"]');
   for(const i of [0,1]){await click(btn(i,'[data-do=aim]'));await click(btn(i,'[data-factor="8"]'));await hd(i);a.ok(await q(btn(i,'.walkTick')).isVisible())}
   await shot('walk');
   console.log('Manual pairs, swap, memory, movement guide, native 8x and HD OK');
   await exit();
-  await go('f15ffde953');await dual();
+  await go('f15ffde953');await badge('1 preset');await dual();
   a.equal(await p.evaluate(()=>dual.frames[0].active.id),'0ee7b29cdc');
   await ready();
   for(const [width,height] of [[2646,1648],[1920,1080],[1366,768],[1024,610],[800,600],[375,800]]){

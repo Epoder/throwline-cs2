@@ -293,8 +293,8 @@ const pairedGuides=[
 function dualFrame(e,heading,method){
   return {active:e,view:defaultView(e),mag:1,mark:0,heading:heading||title(e),method:method||action(e)};
 }
-function availablePairs(){
-  return M().items.flatMap(e=>e.nexts||[]);
+function availablePairs(mapKey=map){
+  return maps[mapKey].items.flatMap(e=>e.nexts||[]);
 }
 function pairPopup(i,override){
   const pair=override||(active.nexts||[active.pair])[i];
@@ -311,13 +311,30 @@ function presetDual(entry){
   const frames=[first,second].map((id,i)=>dualFrame(byID.get(id),same?(i?'Anti hole-drop HE':'Anti hole-drop Molotov'):null,same?'Running jumpthrow':null));
   showDual(frames,{note,entry});
 }
+// The badge and the D shortcut must agree, even when starting on throw two.
+function dualPreset(e){
+  if(e.prior){
+    const count=availablePairs(e.map).length;
+    return count ? {count,open:windowsPopup} : null;
+  }
+  if(e.pair)return {count:1,open:()=>pairPopup(0,e.pair)};
+  if(e.nexts?.length)return {count:e.nexts.length,open:()=>pairPopup(0,e.nexts[0])};
+  const link=pairedGuides.find(row=>row[0]===e.map&&(row[1]===e.id||row[2]===e.id));
+  return link ? {count:1,open:()=>presetDual(link)} : null;
+}
+function dualButton(e){
+  const count=dualPreset(e)?.count||0;
+  const label=count ? count+(count===1?' preset':' presets') : 'Custom';
+  const hint=count ? 'Open a preset sequence' : 'Choose a second throw or reopen your custom pair';
+  return '<button data-do="dual" class="dualOpen'+(count?' hasPreset':'')+'" title="'+hint+' (D)" aria-keyshortcuts="D">'+
+    '<svg viewBox="0 0 20 18" width="17" height="16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><rect x="1" y="2" width="7" height="14" rx="1.5"/><rect x="12" y="2" width="7" height="14" rx="1.5"/></svg>'+
+    'Dual <span class="dualBadge">'+label+'</span></button>';
+}
 function openDual(e){
   if(!e)return;
-  if(e.prior){windowsPopup();return}
-  if(e.pair||e.nexts){pairPopup(0,e.pair||e.nexts[0]);return}
-  const link=pairedGuides.find(row=>row[0]===map&&(row[1]===e.id||row[2]===e.id));
-  if(link){presetDual(link);return}
-  openCustom(e);
+  const preset=dualPreset(e);
+  if(preset)preset.open();
+  else openCustom(e);
 }
 function openCustom(e){
   const saved=pref('dual.'+map,[]);
@@ -1147,7 +1164,7 @@ function showDetail() {
     (e.instant ? ' ' + icon('bolt', 13, true) : '') +
     '</div><h1>' +
     esc(title(e)) +
-    '</h1></div><button data-do="dual" class="dualOpen" title="Two throws side by side (D)" aria-label="Dual view"><svg viewBox="0 0 20 18" width="17" height="16" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><rect x="1" y="2" width="7" height="14" rx="1.5"/><rect x="12" y="2" width="7" height="14" rx="1.5"/></svg>Dual</button><button data-do="info" class="iconBtn" title="Coordinates and guide" aria-label="Coordinates and guide">' +
+    '</h1></div>' + dualButton(e) + '<button data-do="info" class="iconBtn" title="Coordinates and guide" aria-label="Coordinates and guide">' +
     icon('pin', 18) +
     '</button><button data-do="share" class="iconBtn" title="Copy lineup URL" aria-label="Copy lineup URL">' +
     icon('link', 18) +
@@ -1873,7 +1890,7 @@ function help() {
   openPopup(
     'help',
     'Using Throwline',
-    '<div class="helpBody"><h3>Dual view</h3><p>Press D for two throws in order. Select a guide sequence or pick two lineups on this map. Scroll over either image to zoom it. Use the expand button for a closer look. Custom pairs are for reference and may require repositioning.</p><h3>Image detail</h3><p>HD loads higher resolution images for the visible views when this tab has focus. Select 4× for a separately captured close-up. Press C to cycle the guide, crosshair and clean view. CS2 means a capture from local practice with the saved camera angle. Render means an offline reconstruction. Lighting or moving props may differ from your game. Sheet shows the original reference where available. Its throw can differ from the guide.</p><h3>Steam overlay</h3><p>Bookmark this site in the Shift+Tab browser. Press B for the spawn picker, Q for quick sheets, or use the link button to copy one lineup. Saved throws and preferences stay in this browser. More maps includes former Competitive and Wingman maps. On Italy and Thera, B opens the spawn picker and Q opens the smoke sheet. Thera’s CT angles button opens the original config and video references. Select the pin beside a title for the source and simulation details.</p><h3>During freeze time</h3><p>Choose a map, Instants and your side. Pick the target, then your numbered spawn. For two smokes, choose a spawn under Window first. Some Mirage targets also have a direct local guide with a different aim. Press G for a sheet grouped by target or by spawn. Press U for the clickable spawn picture or choose Photo in the smaller spawn panel. Click a player to filter throws, then click again to cycle them. The small radar follows map orientation. Dim numbers have no matching throw. A second version, such as 5b, uses another guide angle.</p><h3>Finding utility</h3><p>Use All utility to browse regular throws, too. Select Throw from or Lands at, then click a pin. Numbers count grouped throws. Scroll to zoom and drag to pan. A dashed route connects the two points. It does not predict the flight path. A target marked ≈ borrows its area from another throw with the same name.</p><h3>Reading the views</h3><p>Aim shows the saved direction. The guide ring uses the original color. Pink shows the selected local line. Use its end tick with the listed movement. Release marks a throw point you reach while moving. On the radar, Local lines shows all stored lines in blue, including jumps and boosts. The two-throw buttons open both original aim pictures. Stand shows where to position yourself. Feet looks down from that spot. Use the wheel or zoom buttons for a closer view. At 4× Aim switches to a separate close-up. 8× enlarges that image. Press R to open the original images from CSAFAP. Mirage CT uses sheet numbers, with the corresponding practice number below each throw. Use Photo for the walking jumpthrow timing. Images are compressed for the overlay. The marker, movement lines and release cues come from the guide. Game updates can move landmarks. Check tight throws in practice.</p><h3>Keys</h3>' +
+    '<div class="helpBody"><h3>Dual view</h3><p>Press D for two throws in order. The lime badge counts preset sequences for this lineup. Custom lets you pick a second throw or reopen your own pair. Scroll over either image to zoom it. Use the expand button for a closer look. Custom pairs are for reference and may require repositioning.</p><h3>Image detail</h3><p>HD loads higher resolution images for the visible views when this tab has focus. Select 4× for a separately captured close-up. Press C to cycle the guide, crosshair and clean view. CS2 means a capture from local practice with the saved camera angle. Render means an offline reconstruction. Lighting or moving props may differ from your game. Sheet shows the original reference where available. Its throw can differ from the guide.</p><h3>Steam overlay</h3><p>Bookmark this site in the Shift+Tab browser. Press B for the spawn picker, Q for quick sheets, or use the link button to copy one lineup. Saved throws and preferences stay in this browser. More maps includes former Competitive and Wingman maps. On Italy and Thera, B opens the spawn picker and Q opens the smoke sheet. Thera’s CT angles button opens the original config and video references. Select the pin beside a title for the source and simulation details.</p><h3>During freeze time</h3><p>Choose a map, Instants and your side. Pick the target, then your numbered spawn. For two smokes, choose a spawn under Window first. Some Mirage targets also have a direct local guide with a different aim. Press G for a sheet grouped by target or by spawn. Press U for the clickable spawn picture or choose Photo in the smaller spawn panel. Click a player to filter throws, then click again to cycle them. The small radar follows map orientation. Dim numbers have no matching throw. A second version, such as 5b, uses another guide angle.</p><h3>Finding utility</h3><p>Use All utility to browse regular throws, too. Select Throw from or Lands at, then click a pin. Numbers count grouped throws. Scroll to zoom and drag to pan. A dashed route connects the two points. It does not predict the flight path. A target marked ≈ borrows its area from another throw with the same name.</p><h3>Reading the views</h3><p>Aim shows the saved direction. The guide ring uses the original color. Pink shows the selected local line. Use its end tick with the listed movement. Release marks a throw point you reach while moving. On the radar, Local lines shows all stored lines in blue, including jumps and boosts. The two-throw buttons open both original aim pictures. Stand shows where to position yourself. Feet looks down from that spot. Use the wheel or zoom buttons for a closer view. At 4× Aim switches to a separate close-up. 8× enlarges that image. Press R to open the original images from CSAFAP. Mirage CT uses sheet numbers, with the corresponding practice number below each throw. Use Photo for the walking jumpthrow timing. Images are compressed for the overlay. The marker, movement lines and release cues come from the guide. Game updates can move landmarks. Check tight throws in practice.</p><h3>Keys</h3>' +
       keys
         .map(
           ([s, ...k]) =>

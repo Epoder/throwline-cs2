@@ -2279,6 +2279,18 @@ dialog.steps{width:min(94vw,1150px);max-width:96vw}
  font-weight:650;font-size:.93rem;text-decoration:none;line-height:1.2
 }
 .dualOpen:hover,.dualView :is(.dualEdit,[data-both],[data-custom],[data-swap],[data-pick-cancel],.dualChoices button,.comboActions a,.comboActions button):hover{background:#32422b;border-color:#b3dc76}
+.dualOpen{padding:.32em .36em .32em .62em}
+.dualOpen:not(.hasPreset){background:#20272f;border-color:#3b4855;color:#d6e0e9}
+.dualOpen:not(.hasPreset):hover{background:#2d3843;border-color:#8ba1b4}
+.dualBadge{padding:.28em .52em;border-radius:.32em;font-size:.86em;font-weight:700;color:#e0e8ef;background:#35424f}
+.hasPreset .dualBadge{background:var(--lime);color:#18240d}
+@media(max-width:1180px){
+ .dualOpen svg{display:none}
+}
+@media(max-width:480px){
+ .dualOpen{flex-direction:column;gap:.22em}
+ .titleRow .grow{min-width:0}
+}
 .dualView .dualChoices [aria-pressed=true]{color:#10200c;background:var(--lime);border-color:var(--lime)}
 .dualView{width:min(97vw,calc((96vh - 16rem)*3.56 + 8rem));min-width:min(97vw,990px);max-width:97vw;overflow:auto}
 .dualView .overlayHead{padding:.68rem 1rem}
@@ -2326,7 +2338,6 @@ dialog.steps{width:min(94vw,1150px);max-width:96vw}
 @media(max-width:620px){
  .dualGrid{grid-template-columns:minmax(0,1fr)}
  .dualHeading{min-height:3.7rem}
- .dualOpen svg{display:none}
  .dualOpen{padding:.3rem .44rem}
  .dualView .overlayHead{gap:.4rem;padding:.48rem .6rem}
  .dualView .overlayHead h2{font-size:1rem}

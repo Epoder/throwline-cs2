@@ -26,6 +26,8 @@ Choose a map, select Instants or All utility, and use the radar, spawn photo or 
 | Z | Change zoom |
 | ? | Show the remaining shortcuts |
 
+The **Dual** button shows a lime badge with the number of preset sequences for the selected lineup. A gray **Custom** badge means you can choose a second throw or reopen your last custom pair for that lineup.
+
 Dual view shows the first throw on the left and the follow-up on the right. You can zoom each panel separately. Mirage and Ancient Window-first pairs use the numbered sheet for the second throw. Some targets also have a direct aim from spawn. Follow the method under each image. Two-smoke sequences require another smoke. On narrow screens the two steps stack in order.
 
 Use Custom pair or Change to choose other lineups on the same map. A custom pair is a visual reference. Check where each throw starts before practicing it. Map updates can move landmarks. See [guide credits](CREDITS.md) for attribution and original sources.
