@@ -67,8 +67,14 @@ function render(){
   rows.forEach((row,i)=>drawCard(ctx,chart,row,i,paired?i*502:0,0,paired?490:992,508,loaded,true,zoomed?1.75:1));
   aim.dataset.key=chart.key;
   aim.dataset.row=String(index);
- }).catch(e=>{if(ticket===serial){$('#error').textContent=e.message;$('#error').hidden=false;console.error(e)}});
+ }).catch(()=>{
+  if(ticket!==serial)return;
+  const retry=document.createElement('button');
+  retry.textContent=navigator.onLine?'View unavailable · Retry':'View not saved offline · Retry';
+  retry.onclick=render;$('#error').replaceChildren(retry);$('#error').hidden=false;
+ });
 }
+addEventListener('online',()=>{if(current&&!$('#error').hidden)render()});
 function change(){
  const list=available();
  choose(list.find(e=>e.key===saved(key()))||list[0]);

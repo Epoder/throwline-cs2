@@ -46,3 +46,7 @@ footer{border-top:1px solid #29323b;color:#a6b5c3;font-size:.93rem;flex-wrap:wra
 @media(min-width:941px) and (max-width:1220px){header{gap:.4rem}select,button{padding:0 .45rem}#page{width:10rem}#backViewer kbd{display:none}#kind{margin-right:0}}
 @media(max-width:520px){header{gap:.36rem}#backViewer{display:flex;font-size:0;padding:0 .48rem}#backViewer img{display:block;width:20px}#map{max-width:7rem}.actions{flex:1;justify-content:flex-end}}
 @media(max-width:450px){.actions{flex:1 0 100%}#layout{flex:1}}
+
+#view{position:relative}
+#retrySheet{position:absolute;max-width:92%;height:auto;padding:.75em 1em;color:#ceff85}
+#download:disabled{opacity:.55}

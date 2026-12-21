@@ -2368,3 +2368,6 @@ dialog.steps{width:min(94vw,1150px);max-width:96vw}
 .viewer .localScene{object-fit:cover}
 .viewer .captureRing{display:block;position:absolute;left:50%;top:50%;width:clamp(28px,6cqw,52px);aspect-ratio:1;border:2px solid #fe65bd;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
 @container (width < 490px){.viewer:has([data-do=lab]) .aimTools.group button{font-size:11px;padding:.35em .4em}}
+
+.viewer.noCamera > :not(.aimTools,.cameraRetry){visibility:hidden}
+.viewer .cameraRetry{position:absolute;z-index:5;max-width:90%;padding:.55em .9em;background:#1a262e;color:#ceff85;border:1px solid #536544;border-radius:6px;cursor:pointer;font-size:clamp(11px,3cqw,16px)}

@@ -4,7 +4,7 @@ const maps={"ancient":{"parts":[{"url":"/offline/ancient.6041901a22da8b.bin","si
 const badge=document.querySelector('#localCache'),dialog=document.querySelector('#localDetails'),
  message=dialog.querySelector('p'),bar=dialog.querySelector('progress'),status=dialog.querySelector('output'),
  button=dialog.querySelector('#localToggle'),clear=dialog.querySelector('#localClear');
-let paused=false,configured=false,running=false,controller,done=new Set(),error='',busy='',unsupported=false;
+let paused=false,configured=false,running=false,controller,stored=0,done=new Set(),error='',busy='',unsupported=false;
 try{paused=localStorage.getItem('throwline.cachePaused')==='1'}catch{}
 const all=Object.keys(maps);
 function foreground(){return !document.hidden&&document.hasFocus()}
@@ -24,7 +24,7 @@ function draw(){
   'Throwline saves all '+all.length+' maps while this tab is in focus, including hidden maps. Image packs total about '+Math.round(Object.values(maps).reduce((sum,m)=>sum+m.size,0)/1048576)+' MiB.');
  button.textContent=error?'Retry':paused?'Resume saving':'Pause';
  button.hidden=complete||unsupported;
- clear.hidden=!n; clear.disabled=running;
+ clear.hidden=!stored; clear.disabled=running;
  for(const el of dialog.querySelectorAll('[data-pack]')){
   el.dataset.ready=String(done.has(el.dataset.pack));
   el.textContent=(done.has(el.dataset.pack)?'✓ ':busy===el.dataset.pack?'↓ ':'')+maps[el.dataset.pack].label;
@@ -42,6 +42,7 @@ dialog.querySelector('section').replaceChildren(...all.map(name=>{
 }));
 async function sync(cache){
  const keys=new Set((await cache.keys()).map(req=>new URL(req.url).pathname));
+ stored=keys.size;
  done=new Set(all.filter(m=>maps[m].parts.every(p=>keys.has(p.url))));
  draw();
 }
@@ -63,8 +64,10 @@ async function download(){
    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
    if(size!==bytes.byteLength||Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')!==sha)throw Error('Incomplete file');
    await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}));
+   stored++;draw();
   }
   done.add(name);controller=null;busy='';draw();
+  try{localStorage.setItem('throwline.cacheProgress',name+'-'+Date.now())}catch{}
  }
  // Keep completed downloads across UI updates. Retire only obsolete map versions.
  const live=new Set(all.flatMap(name=>maps[name].parts.map(p=>p.url)));
@@ -95,12 +98,13 @@ button.onclick=()=>{
 clear.onclick=async()=>{
  if(!confirm('Remove downloaded maps from this browser and pause future downloads? Your favorites will stay.'))return;
  preference(true);error='';
- const erase=async()=>{await caches.delete(library);done.clear();try{localStorage.setItem('throwline.cacheEmptied',String(Date.now()))}catch{}draw()};
+ const erase=async()=>{await caches.delete(library);done.clear();stored=0;try{localStorage.setItem('throwline.cacheEmptied',String(Date.now()))}catch{}draw()};
  if(navigator.locks)await navigator.locks.request('throwline-library',erase);else await erase();
 };
 window.addEventListener('storage',e=>{if(e.key==='throwline.cachePaused'){paused=e.newValue==='1';if(paused)controller?.abort();else run();draw()}});
 window.addEventListener('storage',e=>{
- if(e.key==='throwline.cacheEmptied'){done.clear();draw()}
+ if(e.key==='throwline.cacheEmptied'){done.clear();stored=0;error='';draw()}
+ if(configured&&e.key==='throwline.cacheProgress'&&!running)caches.open(library).then(sync).catch(()=>{})
 });
 for(const event of ['focus','blur','online','offline','pageshow'])window.addEventListener(event,resume);
 document.addEventListener('visibilitychange',resume);

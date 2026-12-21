@@ -4,7 +4,7 @@ const set=(id,s)=>{$(id).textContent=s};
 const coord=p=>p?p.map(n=>n.toFixed(2)).join('  '):'—';
 const numeric=['strength','direction','speed','distance','pitch','yaw'];
 let pack,rows=[],checks=[],edits=[],index=0,zoom=1,marked=true,last,worker,working=false;
-let filterMode='allRows';
+let filterMode='allRows',releaseDirty=false;
 const desktop=location.protocol==='file:';
 if(!desktop&&window.Worker)worker=new Worker('lab-engine.js');
 function compute(data){
@@ -29,6 +29,7 @@ async function busy(label,task){
   }finally{
     $('workspace').inert=false;
     document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report,#addCurrent').forEach(b=>b.disabled=false);
+    $('addCurrent').disabled=releaseDirty;
     working=false;
   }
 }
@@ -183,7 +184,7 @@ function list(){
   const all=checks.filter(Boolean),yes=all.filter(r=>r.passed).length;
   set('summary',all.length+' of '+rows.length+' tested · '+yes+' passed · '+(all.length-yes)+' for review');
   $('passBar').hidden=!pack||pack.sample||!yes;
-  $('addCurrent').textContent='Add '+yes+' passed to maps';
+  $('addCurrent').textContent=releaseDirty?'Simulate changes first':'Add '+yes+' passed to maps';
   const selected=group.querySelector('[aria-current=true]');
   if(selected&&(selected.offsetTop<group.scrollTop||selected.offsetTop+selected.offsetHeight>group.scrollTop+group.clientHeight))group.scrollTop=selected.offsetTop-group.clientHeight/2;
 }
@@ -228,22 +229,33 @@ async function select(i){
   movement();await render('test');
 }
 function dirty(){
-  set('reason','Settings changed. Select Simulate to update the result.');
+  releaseDirty=true;
+  $('addCurrent').disabled=true;
+  $('addCurrent').textContent='Simulate changes first';
+  set('reason','Settings changed. Choose Simulate or Test all before importing.');
   set('verdict','Unsaved edits');$('verdict').className='outside';set('trials','');set('why','Showing the last simulated path.');
 }
 $('tune').oninput=dirty;
+async function simulateRelease(){
+  const row={...rows[index],move:$('move').value,jump:$('jump').checked,crouch:$('crouch').checked};
+  for(const k of numeric)row[k]=Number($(k).value);
+  if(row.move==='still')row.speed=row.distance=row.direction=0;
+  const previous=edits[index];
+  edits[index]=row;
+  try{await render('test')}catch(err){edits[index]=previous;throw err}
+}
 $('tune').onsubmit=ev=>{
-  ev.preventDefault();busy('Running simulation…',async()=>{
-    const row={...rows[index],move:$('move').value,jump:$('jump').checked,crouch:$('crouch').checked};
-    for(const k of numeric)row[k]=Number($(k).value);
-    edits[index]=row;await render('test');
-  });
+  ev.preventDefault();busy('Running simulation…',simulateRelease);
 };
 $('reset').onclick=()=>busy('Restoring guide values…',()=>{delete edits[index];return select(index)});
-$('all').onclick=()=>busy('Testing all throws…',async()=>{
-  checks=await compute({op:'audit',rows:rows.map((r,i)=>edits[i]||r)});await applyFilter();
-  return 'Tested '+checks.length+' throws. Only those that hit on every check pass. * marks a custom release.';
-});
+$('all').onclick=()=>{
+  if(releaseDirty&&!$('tune').reportValidity())return;
+  return busy('Testing all throws…',async()=>{
+    if(releaseDirty)await simulateRelease();
+    checks=await compute({op:'audit',rows:rows.map((r,i)=>edits[i]||r)});await applyFilter();
+    return 'Tested '+checks.length+' throws. Only those that hit on every check pass. * marks a custom release.';
+  });
+};
 function reticle(){
   const c=$('aim').getContext('2d');
   c.putImageData(new ImageData(last.first,1280,720),0,0);
@@ -331,6 +343,7 @@ async function render(op){
   reticle();plan();
   for(const b of document.querySelectorAll('[data-zoom]'))b.setAttribute('aria-pressed',String(Number(b.dataset.zoom)===zoom));
   if(op!=='test')return;
+  releaseDirty=false;
   const audit=checks[index]=data.audit;
   $('verdict').className=audit.passed?'inrange':'outside';set('verdict',audit.reason);
   set('trials',audit.runs?audit.hits+' / '+audit.runs+' on target':'Unscored');
@@ -339,14 +352,14 @@ async function render(op){
     audit.status==='In range'?'Outside the 80 u auto-test limit.':'The original throw must land in range.';
   set('why',message);
   set('title',row.title);set('type',row.type+' / '+(index+1)+' of '+rows.length+(edits[index]?' · Custom release':''));
-  set('instructions',row.note||'Use the crosshair for aim. Review release settings before throwing.');
+  set('instructions',row.note?(edits[index]?'Original guide · ':'')+row.note:'Use the crosshair for aim. Review release settings before throwing.');
   set('result',f.status);$('result').className=style(f.status);
   set('error',f.error==null?'—':f.error.toFixed(1)+' u');set('hits',f.hits.length);set('time',f.time==null?'—':f.time.toFixed(2)+' s');
   const reason=f.status==='Unsettled'?'Smoke did not settle within 10 seconds.':f.status==='Blocked'?'The approach or jump hits geometry.':row.goal?
     'Target radius '+row.radius+' u'+(row.defaultRadius?' (default).':'.'):'No unique destination in this guide. Path only.';
   set('reason',reason+(row.move!=='still'?' Movement timing is estimated. Adjust travel and speed below.':'')+' Check in CS2 practice.');
   set('positions',['Stand     '+coord(row.pos),'Endpoint  '+coord(f.pos),'Target    '+coord(row.goal)].join('\n'));
-  if(!filtered().includes(index)&&filtered().length)filterMode='allRows';
+  if(filterMode!=='allRows'&&(filterMode==='passes')!==!!audit.passed)filterMode='allRows';
   list();
 }
 $('mark').onclick=()=>{marked=!marked;$('mark').setAttribute('aria-pressed',String(marked));reticle()};

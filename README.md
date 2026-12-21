@@ -91,6 +91,11 @@ The reader supports current VPK v1/v2 packages with static world physics in bina
 
 The files in `site` are the editable HTML, CSS and JavaScript used in production. `app.js` contains the viewer and Dual mode. `data.js` holds the lineup catalog. The quick sheets use `quick-data.js` and the drawing code. Map folders supply standard images and `hd` contains the high-resolution versions. The offline packs in `offline` are indexed by `sw.js` and `offline.js`. If you change a standard image, rebuild the corresponding pack and its index. Change the shell version in `sw.js` when shipping updated scripts or HTML.
 
-Optional browser checks use Node.js and Playwright with Chromium installed. Run `node tests/guides.cjs` and `node tests/dual.cjs`. Set `CHROMIUM` to an installed Chromium executable to use that browser. Tests use an isolated profile and serve the app through Playwright request interception.
+Optional browser checks use Node.js and Playwright with Chromium installed. Set `CHROMIUM` to the path of your Chromium executable. The tests use isolated browser profiles.
+
+- `node tests/guides.cjs` and `node tests/dual.cjs` check guide overlays and paired throws.
+- `node tests/navigation.cjs` checks the maps, quick sheets and spawn picker.
+- `node tests/state.cjs` checks saved lineups across tabs, shortcuts and Guide Lab release edits.
+- `node tests/offline.cjs` starts a temporary local server, tests recovery from interrupted downloads, caches every map pack and reopens the viewer offline. Allow space for a temporary copy of all packs.
 
 This is an unofficial noncommercial viewer. See [CREDITS.md](CREDITS.md) for third-party rights and guide provenance.

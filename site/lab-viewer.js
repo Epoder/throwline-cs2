@@ -11,7 +11,7 @@ function localCredit(e){
 }
 function localInstructions(e){
   const r=e.row;
-  return '<div class="localNote">'+(r.customRelease?'Edited release · ':'')+esc(r.note||e.how)+
+  return '<div class="localNote">'+(r.customRelease?'Edited release · '+esc(e.how):esc(r.note||e.how))+
     '<small>Simulation · '+(r.move==='still'?'5/5':'7/7')+' on target'+(r.move==='still'?'':' · estimated '+r.distance+' units at '+r.speed+' u/s')+
     '. Verify in practice. '+(e.capture?'Matching CS2 camera available. Stand shows the simulated route.':'Collision views omit surface details.')+'</small></div>';
 }
@@ -46,7 +46,7 @@ function localInstructions(e){
       Math.hypot(...e.pos.map((v,k)=>v-r.pos[k]))<.001):null;
     const how=move+(r.strength===.5?'M1 + M2':r.strength===0?'M2':'M1')+(r.jump?' · Jumpthrow':' · Throw');
     return {map:key,id:LocalSources.idFor(g,r),local:g,row:r,capture,title:r.title,type:r.type,side:team,instant:false,
-      pos:r.pos,aim:[r.pitch,r.yaw],crouch:r.crouch,src:[g.label],how,cue:r.note,dest:r.goal,guide:{target:r.goal}};
+      pos:r.pos,aim:[r.pitch,r.yaw],crouch:r.crouch,src:[g.label],how,cue:r.customRelease?how:r.note,dest:r.goal,guide:{target:r.goal}};
   }
   function bounds(rows){
     let x=Infinity,y=Infinity,X=-Infinity,Y=-Infinity;

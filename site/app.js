@@ -65,7 +65,26 @@ function store(key, value) {
   } catch {}
 }
 let highDetail=pref('hd',true);
-const fav = new Set(pref('saved', []).filter((id) => byID.has(id)||/^local-[a-f0-9]{24}-[a-f0-9]{24}$/.test(id)));
+function savedIds(fallback=[]){
+  const ids=pref('saved',fallback);
+  return Array.isArray(ids)?ids.filter(id=>typeof id==='string'&&(byID.has(id)||/^local-[a-f0-9]{24}-[a-f0-9]{24}$/.test(id))):[];
+}
+const fav=new Set(savedIds());
+function syncFavorites(ids=savedIds()){
+  fav.clear();
+  for(const id of ids)fav.add(id);
+  $('#savedCount').textContent=favoriteCount();
+  if(popup==='saved')saved();
+  directory(false);
+  const star=$('#detail [data-do=save]');
+  if(star&&active){
+    const on=fav.has(active.id);
+    star.classList.toggle('on',on);
+    star.setAttribute('aria-pressed',String(on));
+    star.title=on?'Remove from saved':'Save this lineup';
+    star.innerHTML=icon('star',20,on);
+  }
+}
 const favoriteCount=()=>[...fav].filter(k=>byID.has(k)).length+mapShelf.saved.size;
 const names = [
   'mirage',
@@ -93,7 +112,7 @@ let map = chosen.map,
   mode = (!link && last.mode === 'all' && entry !== 'spawns') || !chosen.instant ? 'all' : 'instant',
   side = !link && last.side && [chosen.side, 'both'].includes(last.side) ? last.side : 'both',
   kind = 'all',
-  point = (!link && last.point) || 'target',
+  point = !link && last.point==='origin' ? 'origin':'target',
   subset = null,
   rows = [],
   filtered = [],
@@ -104,7 +123,7 @@ let map = chosen.map,
 let preferredMode = mode;
 let view = active.chapter ? 'photo' : active.card&&active.map==='train'&&[3,4].includes(active.spawn)?'card':'aim',
   mag = 1,
-  mark = pref('marker', 0),
+  mark = [0,1,2].includes(pref('marker',0))?pref('marker',0):0,
   terrain = pref('terrain', false),
   popup = '',
   drag = null,
@@ -524,7 +543,7 @@ const action = (e) =>
 const same = (a, b) =>
   a && b && a.side === b.side && a.title === b.title && a.type === b.type && a.instant === b.instant;
 const badge = (e) => '<span class="sideTag ' + e.side + '">' + e.side + '</span>';
-const lowerAt = (p) => M().meta.floors ? M().meta.floors.findIndex(f=>p[2]>=f.min) : M().meta.altitudemin !== undefined && p[2] < M().meta.altitudemin;
+const lowerAt = (p) => M().meta.floors ? Math.max(0,M().meta.floors.findIndex(f=>p[2]>=f.min)) : M().meta.altitudemin !== undefined && p[2] < M().meta.altitudemin;
 const coord = (e) => (point === 'target' ? where(e) : e.pos);
 function floorFor(e) {
   lower = lowerAt(coord(e) || e.pos);
@@ -963,15 +982,40 @@ function qualityButton(){
    next.className=current.className;
    next.alt=current.alt;
    next.style.cssText=current.style.cssText;
-   current.replaceWith(next);
+   current.replaceWith(next);recover(pane);
    const desc=tag.textContent.replace(/ · \d+ px$/,'')+' · ';
    tag.textContent=desc+'HD '+next.naturalWidth+' px';
   }catch{
    if(next===pending.get(img))img.closest('.viewer')?.querySelector('[data-do="quality"]')?.setAttribute('title','Standard view · HD unavailable');
   }finally{if(next===pending.get(img))pending.delete(img)}
  }
+ // A missing camera must never leave a floating crosshair over a blank image.
+ function recover(pane){
+  pane.querySelector('.cameraRetry')?.remove();
+  pane.classList.remove('noCamera');
+ }
+ function retry(pane){
+  const img=pane.querySelector('img.scene,.realShot img,.cardScene image');
+  if(!img)return;
+  if(img.hasAttribute('href'))img.replaceWith(img.cloneNode(true));
+  else img.src=img.getAttribute('src');
+ }
+ document.addEventListener('error',ev=>{
+  const img=ev.target;
+  if(!img.matches?.('img.scene:not([data-fallback]),.realShot img,.cardScene image')||!img.isConnected)return;
+  const pane=img.closest('.viewer');
+  if(!pane||pane.querySelector('.cameraRetry'))return;
+  const btn=document.createElement('button');
+  btn.className='cameraRetry';
+  btn.textContent=navigator.onLine?'Image unavailable · Retry':'Image not saved offline · Retry';
+  btn.onclick=ev=>{ev.stopPropagation();retry(pane)};
+  pane.classList.add('noCamera');pane.append(btn);
+ },true);
+ addEventListener('online',()=>document.querySelectorAll('.viewer.noCamera').forEach(retry));
  // No continuous rendering or background polling.
  document.addEventListener('load',ev=>{
+  const pane=ev.target.closest?.('.viewer.noCamera');
+  if(pane&&ev.target.matches('img.scene,.realShot img,.cardScene image'))recover(pane);
   if(ev.target.matches?.('img.scene:not([data-detail])'))queue();
  },true);
  for(const type of ['focus','online','pageshow'])addEventListener(type,queue);
@@ -2028,14 +2072,16 @@ function execute(cmd, b) {
       mag = 1;
       toggleView();
       break;
-    case 'save':
-      if (fav.has(active.id)) fav.delete(active.id);
-      else fav.add(active.id);
-      store('saved', [...fav]);
-      $('#savedCount').textContent = favoriteCount();
-      directory(false);
-      showDetail();
+    case 'save': {
+      if(!active)return;
+      // Another tab may have starred a lineup since this one was restored.
+      const ids=new Set(savedIds([...fav]));
+      if(fav.has(active.id))ids.delete(active.id);
+      else ids.add(active.id);
+      store('saved',[...ids]);
+      syncFavorites(ids);
       break;
+    }
     case 'sources': $('#sourceManager').click();break;
     case 'share': {
       if(active?.local)return;
@@ -2358,8 +2404,14 @@ function syncMapShelf(){
   mapShelf.draw(map,catalog);
   $('#savedCount').textContent = favoriteCount();
 }
-addEventListener('pageshow',syncMapShelf);
-addEventListener('storage',e=>{if(['throwline.theraStars','throwline.showMoreGuides'].includes(e.key))syncMapShelf()});
+addEventListener('pageshow',ev=>{
+  syncMapShelf();
+  if(ev.persisted)syncFavorites();
+});
+addEventListener('storage',ev=>{
+  if(ev.key==='throwline.saved'||ev.key===null)syncFavorites();
+});
+addEventListener('storage',e=>{if(['throwline.theraStars','throwline.showMoreGuides'].includes(e.key)){syncMapShelf();if(popup==='saved')saved()}});
 
 function sourceLink(m,long=false){
  const w=m.workshop;

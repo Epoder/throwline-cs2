@@ -16,6 +16,7 @@ const mapShelf = (() => {
   let expanded = read('showMoreGuides',false);
   let saved = new Set(thera.filter(r=>read('theraStars',[])?.includes?.(r.key)).map(r=>r.key));
   function star(key) {
+    sync();
     if(saved.has(key))saved.delete(key);
     else saved.add(key);
     write('theraStars',[...saved]);
@@ -36,7 +37,9 @@ const mapShelf = (() => {
   }
   function draw(current, library) {
     const nav=document.querySelector('#maps'), onThera=current==='thera';
-    const names=expanded?main.concat(more):main;
+    const secondary=onThera?'theraguide':current;
+    const pinned=!expanded&&more.includes(secondary);
+    const names=expanded?main.concat(more):pinned?main.concat(secondary):main;
     const cards=names.map(m=>{
       const b=document.createElement('button');
       const on=m===current||(onThera&&m==='theraguide');
@@ -44,7 +47,8 @@ const mapShelf = (() => {
       b.classList.toggle('on',on);
       b.title=library?library[m].items.length+' lineups':label(m);
       if(pool[m]){
-        b.title=pool[m].mode+' · '+pool[m].count+' lineups by '+pool[m].author;
+        const local=library?.[m]?.items.filter(e=>e.local).length||0;
+        b.title=pool[m].mode+' · '+pool[m].count+' lineups by '+pool[m].author+(local?' · '+local+' local':'');
         b.dataset.workshop=pool[m].mode;
       }
       b.style.backgroundImage='url(/'+m+'/cover-small.webp)';
@@ -73,7 +77,7 @@ const mapShelf = (() => {
     toggle.id='moreMaps';
     toggle.setAttribute('aria-expanded',String(expanded));
     toggle.title=expanded?'Hide extra maps':'Show Thera and Workshop guides';
-    toggle.innerHTML='<span>'+(expanded?'Fewer maps':'More maps')+'</span><b>'+(expanded?'−':'+'+more.length)+'</b>';
+    toggle.innerHTML='<span>'+(expanded?'Fewer maps':'More maps')+'</span><b>'+(expanded?'−':'+'+(more.length-Number(pinned)))+'</b>';
     toggle.onclick=()=>{
       expanded=!expanded;
       write('showMoreGuides',expanded);
@@ -82,7 +86,7 @@ const mapShelf = (() => {
       if(expanded) nav.querySelector('[data-workshop]')?.scrollIntoView({block:'nearest',inline:'start'});
       else nav.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
     };
-    nav.classList.toggle('expanded',expanded||cards.length>main.length);
+    nav.classList.toggle('expanded',expanded||pinned||cards.length>main.length);
     nav.style.setProperty('--count',cards.length);
     nav.replaceChildren(...cards,toggle);
     if(nav.dataset.current!==current){

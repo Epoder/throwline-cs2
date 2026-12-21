@@ -74,7 +74,7 @@ const Workshop=(()=>{
   $('collectionFile').onchange=async()=>{
     const file=$('collectionFile').files[0];
     if(!file)return;
-    $('collectionFile').value='';
+    $('collectionFile').value='';set('scanError','');
     try{
       const pack=await openLocalPack(file);
       if(dialog.open)LocalSources.placement(pack.data,pack.resolve,runner,true);
@@ -231,7 +231,7 @@ const Workshop=(()=>{
   }
   $('report').onclick=()=>showReport(lastScan);
   $('addCurrent').onclick=()=>{
-    if(working||!pack||pack.sample)return;
+    if(working||releaseDirty||!pack||pack.sample)return;
     const updated=rows.map((r,i)=>edits[i]?{...edits[i],customRelease:true}:r);
     const {accepted}=AutoLab.screen({rows:updated},checks,new Set());
     if(!accepted.length)return;
