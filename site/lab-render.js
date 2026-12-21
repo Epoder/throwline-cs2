@@ -100,7 +100,7 @@ function shade(mesh,cam){
   const shadow={w:1536,h:1536,r:lightRight,u:cross(sun,lightRight),f:sun.map(v=>-v),s:.62,
     o:o.map((v,i)=>v+sun[i]*6000+f[i]*550)};
   const light=aim?raster(mesh,shadow,true).depth:null;
-  let previous=-2,lit=0,base=0,tone=0,slopeX=0,slopeY=0;
+  let previous=-2,lit=0,base=0,tone=0,slopeX=0,slopeY=0,normalX=0,normalY=0,normalZ=0;
   const sample=[[1,0],[-1,0],[0,1],[0,-1],[.71,.71],[-.71,.71],[.71,-.71],[-.71,-.71]];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const idx=x+y*w,i=face[idx],k=idx*4,d=depth[idx];
@@ -120,6 +120,7 @@ function shade(mesh,cam){
       const n=unit(cross(sub(mesh.subarray(i+3,i+6),p),sub(mesh.subarray(i+6,i+9),p)));
       const sign=dot(n,aim?sub(o,p):[0,0,1])>=0?1:-1;
       lit=Math.max(0,sign*dot(sun,n));
+      normalX=sign*dot(n,r);normalY=sign*dot(n,u);normalZ=sign*dot(n,f);
       if(aim&&lit>0){
         slopeX=sign*dot(n,shadow.r)/(lit*shadow.s);
         slopeY=-sign*dot(n,shadow.u)/(lit*shadow.s);
@@ -133,12 +134,18 @@ function shade(mesh,cam){
       const Z=o[2]+d*(f[2]+u[2]*dy)-shadow.o[2];
       const tx=768+shadow.s*(X*shadow.r[0]+Y*shadow.r[1]);
       const ty=768-shadow.s*(X*shadow.u[0]+Y*shadow.u[1]+Z*shadow.u[2]);
-      const sx=Math.floor(tx),sy=Math.floor(ty);
-      const sz=X*shadow.f[0]+Y*shadow.f[1]+Z*shadow.f[2]-.65+(sx+.5-tx)*slopeX+(sy+.5-ty)*slopeY;
-      if(sx>1&&sy>1&&sx<1534&&sy<1534){
+      // Subpixel tent filtering keeps a moving shadow edge continuous across texel boundaries.
+      const sx=Math.floor(tx-.5),sy=Math.floor(ty-.5),fx=tx-.5-sx,fy=ty-.5-sy;
+      const sz=X*shadow.f[0]+Y*shadow.f[1]+Z*shadow.f[2]-.65-fx*slopeX-fy*slopeY;
+      if(sx>0&&sy>0&&sx<1534&&sy<1534){
         let pass=0;
-        for(let j=-1;j<=1;j++)for(let l=-1;l<=1;l++)pass+=light[(sy+j)*1536+sx+l]>=sz+l*slopeX+j*slopeY;
-        shadowFactor=pass/9;
+        for(let j=-1;j<=2;j++){
+          const weight=2-Math.abs(j-fy);
+          for(let l=-1;l<=2;l++){
+            if(light[(sy+j)*1536+sx+l]>=sz+l*slopeX+j*slopeY)pass+=weight*(2-Math.abs(l-fx));
+          }
+        }
+        shadowFactor=pass/16;
       }
     }
     let occ=0;
@@ -146,11 +153,16 @@ function shade(mesh,cam){
     for(let a=0;a<8;a++){
       const radius=scale*(a<4?.48:1),xx=x+Math.round(sample[a][0]*radius),yy=y+Math.round(sample[a][1]*radius);
       if(xx<0||xx>=w||yy<0||yy>=h)continue;
-      const delta=d-depth[yy*w+xx];
-      if(delta>1&&delta<84)occ+=Math.min(1,delta/9)*(1-delta/84);
+      const other=depth[yy*w+xx],delta=d-other;
+      if(aim){
+        // Measure the neighbour above the actual surface plane. Slanted walls do not occlude themselves.
+        if(Math.abs(delta)>84)continue;
+        const height=other*((xx-x)*normalX+(y-yy)*normalY)/s-delta*(normalX*dx+normalY*dy+normalZ);
+        if(height>0.5)occ+=Math.min(1,(height-.5)/8)*(1-Math.abs(delta)/84);
+      }else if(delta>1&&delta<84)occ+=Math.min(1,delta/9)*(1-delta/84);
     }
     if(aim){
-      const direct=lit*shadowFactor,ao=1-occ*.068;
+      const direct=lit*shadowFactor,ao=1-occ*.082;
       const val=(base+direct*114-tone*3)*ao,fog=Math.min(.48,d/6100);
       pixels[k]=(val+15*direct+tone*2-5)*(1-fog)+fog*186;
       pixels[k+1]=(val+3)*(1-fog)+fog*206;

@@ -37,6 +37,7 @@ function demo(){
   ];
   return {mesh,rows,map:'Courtyard',sample:true,skipped:0};
 }
+function create(){
 let world;
 function run(request){
   const {op}=request;
@@ -47,6 +48,7 @@ function run(request){
     world={mesh,sweep};
     return {map:data.map,rows:data.rows,skipped:data.skipped,triangles:mesh.length/9};
   }
+  if(op==='audit')return request.rows.map(e=>Flight.audit(e,world.sweep));
   if(op==='batch'){
     return request.rows.map(e=>{
       const {status,error}=Flight.simulate(e,world.sweep);return {status,error};
@@ -55,10 +57,12 @@ function run(request){
   const {row,zoom,slice}=request;
   const flight=Flight.simulate(row,world.sweep);
   const {aim,plan}=Survey.cameras(row,flight,zoom,slice);
-  return {flight,plan,aim,first:op==='slice'?null:Survey.shade(world.mesh,aim),
+  return {flight,plan,aim,audit:op==='test'?Flight.audit(row,world.sweep,flight):null,first:op==='slice'?null:Survey.shade(world.mesh,aim),
     above:op==='zoom'?null:Survey.shade(world.mesh,plan)};
 }
 return {run};
+}
+return {create,...create()};
 })();
 if(inWorker)self.onmessage=({data})=>{
   try{

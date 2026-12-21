@@ -34,13 +34,30 @@ Use Custom pair or Change to choose other lineups on the same map. A custom pair
 
 ## Guide Lab (experimental)
 
-[Open Guide Lab](https://throwline-cs2.pages.dev/lab) from the viewer header. It starts with a small practice courtyard. You can try **Test all**, change the release settings, and compare the top and side views without loading any files.
+[Open Guide Lab](https://throwline-cs2.pages.dev/lab) from the viewer header. A practice courtyard lets you test throws without opening any files.
 
-1. Select **Open map & guide**. Choose the playable map VPK from `game/csgo/maps` or a Steam Workshop map folder under `steamapps/workshop/content/730`. Select the directory VPK and numbered parts together for a split package.
-2. Select a matching local or Workshop grenade annotation file in text KV3 format, often under `game/csgo/annotations/local`. Alternatively, select **Enter coordinates** to test a throw from a known position with an optional target.
-3. Choose a throw to simulate it, or use **Test all** to check the whole guide. Top shows contact points and a target ring. Adjust the cut height to see below roofs. Side plots height along the aim direction. Select **Simulate** after editing the release assumptions. **Reset** restores the original values for that throw.
+### Scan the Steam library
 
-Guide Lab reads files locally. The main catalog, saved lineups and offline map packs stay separate. Imports last for the session by default. Select **Keep** to store the original guide or manual coordinates and the compressed physics block in this browser. The same map and guide filename replaces its previous saved copy. Release edits are temporary. Use **Saved locally** to reopen a copy or select **Remove** and confirm. Clearing browser data also clears local copies.
+1. Choose **Workshop & auto-test**. Select the Steam library’s `steamapps` folder, or add `game/csgo/maps`, `game/csgo/annotations/local` and `steamapps/workshop/content/730` separately. You can also add individual VPK files and text guides. Include the directory VPK and numbered parts for a split map.
+2. To select a single installed guide, enter its Steam Workshop item ID or link. **Open item** opens the official Workshop page. Steam handles subscriptions and downloads. Browsers with directory handles can rescan the selected folders or wait up to five minutes for an individual guide to install. If the browser only supports file selection, reselect the files after installation.
+3. **Auto-test & add** matches guides to map names, tests throws and removes duplicate trajectories within the scan. Use the report to open a passing selection or see why individual throws were excluded. Export saves a JSON report. Selecting a new batch replaces the current session’s selections when it has passes.
+4. **Save passing throws** keeps only passing rows and compressed map physics in the browser. Use **Saved locally** to reopen a saved snapshot offline or remove it. Only a successful save of the same guide key replaces a snapshot. Older saved guides remain accessible. Manual coordinates can be saved separately. Edits to release settings last until the guide is closed.
+
+**Open files** allows manual inspection of an entire guide, including excluded throws. You can also select **Enter coordinates** to test a throw from a known position with an optional target. Use **Passed** or **Review** to filter the results. Adjust release assumptions and select **Simulate** or **Reset**. Top shows contact points and a target ring. Adjust the cut height to see below roofs. Side plots height along the aim direction. **Spread** shows endpoints for individual aim and timing checks.
+
+### How throws qualify
+
+A unique destination is required. The initial throw must land within the guide radius, capped at 80 Source units. Four more trials change pitch or yaw by ±0.1° independently. A moving throw also gets one simulation step earlier and later by adjusting travel at its assumed speed. Every trial must pass. Throws with recognized multi-step instructions, reliance on breakable objects or ambiguous movement are held for manual review. These estimates can exclude a valid lineup or accept a miss. Check important throws in practice.
+
+Files stay local and separate from the main catalog. In a scan, 256 guides, 16,000 throws and 512 MiB of compressed map physics are the upper limits. Only select relevant folders. Map files may be large.
+
+### Optional private desktop collection
+
+With Node 24 or newer, run `node tools/autotest.cjs "/path/to/steamapps" "/path/to/new-private-folder"` to scan installed content and create a private collection. Additional map or guide directories can follow the two paths. Open the resulting `lab.html` in a desktop browser. Keep the folder together and outside the public site. It contains local game physics, guide data and an exclusion report.
+
+For a direct public Workshop import, install SteamCMD and set `STEAMCMD` to its executable if it is outside PATH. Run `node tools/workshop.cjs "/path/to/steamapps" "/path/to/new-private-folder" GUIDE_ID [MAP_ID]`. URLs also work when quoted. The helper uses anonymous Steam access for app 730, checks the download result, then runs the same local tests. The optional second item is a map, which can be several gigabytes. The default cache is `~/.cache/throwline-workshop`. You can override it with `THROWLINE_CACHE`. This helper does not subscribe or change the game installation. Items unavailable anonymously can still be loaded from installed files.
+
+Run `node tests/autotest.cjs` to check screening, duplicate handling, cancellation and folder matching. Run `python3 tools/cache.py` after changing the offline shell.
 
 The renderer shades the static collision mesh using illustrative lighting. Expect differences from game captures, especially decorative props, wires, textures and moving objects. The experimental model uses a swept grenade box, a 64-step-per-second trajectory, estimated throw strength, gravity, rebounds and fuse times. It treats glass as solid and estimates straight-line approach and jump timing. Results compare the predicted endpoint to a unique destination in 3D using the guide radius or an 80-unit default. A missing target, a blocked release or a smoke that fails to settle stays unscored. Verify timing and actual results in CS2 practice.
 

@@ -8,3 +8,4 @@ desktop/
 *.key
 *.zip
 tests/*.png
+/private-*/

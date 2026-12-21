@@ -1,0 +1,21 @@
+"""Refresh the static offline shell after changes to the site files."""
+import hashlib
+import json
+from pathlib import Path
+
+site = Path(__file__).resolve().parents[1] / 'site'
+path = site / 'sw.js'
+worker = path.read_text().split('\n',1)[1]
+head, rest = worker.split(',pages=',1)
+old, tail = rest.split(',library=',1)
+pages = json.loads(old)
+for js in sorted(site.glob('lab*.js')):
+    url = '/' + js.name
+    if url not in pages:
+        pages.insert(pages.index('/fzstd.js'),url)
+worker = head + ',pages=' + json.dumps(pages,separators=(',',':')) + ',library=' + tail
+digest = hashlib.sha256(worker.encode())
+for url in pages:
+    name = url[1:] if '.' in url else (url[1:] or 'index')+'.html'
+    digest.update((site/name).read_bytes())
+path.write_text("const shell='throwline-web-ui-"+digest.hexdigest()[:18]+"';\n"+worker)

@@ -4,6 +4,7 @@ const set=(id,s)=>{$(id).textContent=s};
 const coord=p=>p?p.map(n=>n.toFixed(2)).join('  '):'—';
 const numeric=['strength','direction','speed','distance','pitch','yaw'];
 let pack,rows=[],checks=[],edits=[],index=0,zoom=1,marked=true,last,worker,working=false;
+let filterMode='allRows';
 const desktop=location.protocol==='file:';
 if(!desktop&&window.Worker)worker=new Worker('lab-engine.js');
 function compute(data){
@@ -18,7 +19,7 @@ async function busy(label,task){
   if(working)return;
   working=true;set('status',label);
   $('workspace').inert=true;
-  document.querySelectorAll('.actions button,dialog button,#sample').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report').forEach(b=>b.disabled=true);
   try{
     const msg=await task();set('status',msg||'');
   }catch(err){
@@ -27,7 +28,7 @@ async function busy(label,task){
     else set('status',reason);
   }finally{
     $('workspace').inert=false;
-    document.querySelectorAll('.actions button,dialog button,#sample').forEach(b=>b.disabled=false);
+    document.querySelectorAll('.actions button,#savedDialog button,#openDialog button,#sample,#picker,#report').forEach(b=>b.disabled=false);
     working=false;
   }
 }
@@ -39,8 +40,9 @@ function dbRequest(action){
     req.onsuccess=()=>{
       const db=req.result;
       const tx=db.transaction('pairs','readwrite');
-      const result=action(tx.objectStore('pairs'));
-      tx.oncomplete=()=>{db.close();resolve(result.result)};
+      let result;
+      try{result=action(tx.objectStore('pairs'))}catch(err){tx.abort();db.close();reject(err);return}
+      tx.oncomplete=()=>{db.close();resolve(result?.result)};
       tx.onabort=()=>{db.close();reject(tx.error)};
     };
   });
@@ -48,7 +50,7 @@ function dbRequest(action){
 async function library(){
   const target=$('savedList');target.replaceChildren();
   const keys=await dbRequest(s=>s.getAllKeys());
-  if(!keys.length)target.textContent='No saved guides yet. Choose “Keep” when opening files to add one.';
+  if(!keys.length)target.textContent='No saved guides yet. Select “Save passing throws” during auto-test to keep them offline.';
   for(const key of keys){
     const el=document.createElement('div'),name=document.createElement('div'),open=document.createElement('button'),remove=document.createElement('button');
     el.className='saved';name.className='grow';name.textContent=key;
@@ -69,6 +71,7 @@ async function library(){
 $('manage').onclick=()=>busy('Checking this browser…',library);
 function inputMode(){
   const manual=$('inputMode').value==='manual';
+  set('keepText',manual?'Keep these manual coordinates and map physics on this device':'Keep only passing throws and map physics on this device');
   $('fromGuide').hidden=manual;$('fromManual').hidden=!manual;
   $('guide').required=!manual;$('origin').required=$('angles').required=manual;
   set('fileError','');
@@ -98,7 +101,12 @@ $('import').onclick=openFiles;
 for(const btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>btn.closest('dialog').close();
 document.ondragover=event=>event.preventDefault();
 document.ondrop=event=>{
-  event.preventDefault();if(working||$('savedDialog').open)return;
+  event.preventDefault();if(working||$('savedDialog').open||$('reportDialog').open)return;
+  if($('autoDialog').open||[...event.dataTransfer.files].filter(f=>/\.(txt|kv3)$/i.test(f.name)).length>1||
+    [...event.dataTransfer.items].some(it=>it.webkitGetAsEntry?.()?.isDirectory)){
+    if($('openDialog').open)$('openDialog').close();
+    return Workshop.drop(event.dataTransfer);
+  }
   if(!$('openDialog').open)openFiles();
   const maps=new DataTransfer(),guides=new DataTransfer();
   for(const f of event.dataTransfer.files){
@@ -126,35 +134,45 @@ $('files').onsubmit=event=>{
     await load(data);
     $('openDialog').close();
     if(keep){
-      try{await dbRequest(s=>s.put(data));return 'Saved a copy in this browser.'}
+      const accepted=manual?null:AutoLab.screen(guide,checks,new Set()).accepted;
+      if(accepted&&!accepted.length)return 'No throws passed. Nothing was saved. You can still inspect the guide here.';
+      const saved=manual?data:{map:data.map,physics:data.physics,label,accepted,key:'Auto · '+data.key,workshop:guide.workshop};
+      try{await dbRequest(s=>s.put(saved));return manual?'Saved a copy in this browser.':'Saved '+accepted.length+' passing throws. You are inspecting the full guide.'}
       catch{return 'Opened for this session. This browser could not store the map.'}
     }
   });
 };
 async function load(data){
-  const guide=data.sample?null:data.manual?{map:data.map,rows:[data.manual],skipped:0}:Flight.parse(data.text);
+  const guide=data.sample?null:data.accepted?{map:data.map,rows:data.accepted,skipped:0}:
+    data.manual?{map:data.map,rows:[data.manual],skipped:0}:Flight.parse(data.text);
   const loaded=await compute({op:'load',sample:data.sample,physics:data.physics,guide});
-  pack=data;rows=loaded.rows;checks=[];edits=[];$('query').value='';
-  set('source',data.sample?'Sample map':'Local map');
+  pack=data;rows=loaded.rows;edits=[];$('query').value='';filterMode='allRows';
+  checks=await compute({op:'audit',rows});
+  set('source',data.sample?'Sample map':data.accepted?'Auto-tested · Local':'Local map');
   set('map',loaded.map);
   set('file',data.label+' · '+loaded.triangles.toLocaleString()+' triangles'+(loaded.skipped?' · '+loaded.skipped+' unusable aims skipped':''));
   $('file').title=$('file').textContent;
+  $('picker').value=data.key||'';
   await select(0);
 }
 function sample(){return busy('Opening the practice courtyard…',()=>load({sample:true,label:'Try the controls or open your own files'}))}
 $('sample').onclick=sample;
 function filtered(){
   const term=$('query').value.toLowerCase().trim();
-  return rows.map((row,i)=>i).filter(i=>[rows[i].title,rows[i].note,rows[i].type].join(' ').toLowerCase().includes(term));
+  return rows.map((row,i)=>i).filter(i=>(filterMode==='allRows'||(filterMode==='passes')===!!checks[i]?.passed)&&
+    [rows[i].title,rows[i].note,rows[i].type].join(' ').toLowerCase().includes(term));
 }
 function style(status){return status==='In range'?'inrange':status==='Outside'||status==='Blocked'||status==='Unsettled'?'outside':''}
 function list(){
-  const group=$('list'),shown=filtered();group.replaceChildren();set('count',shown.length);
+  const group=$('list'),shown=filtered();
+  for(const id of ['allRows','passes','review'])$(id).setAttribute('aria-pressed',String(filterMode===id));
+  $('empty').hidden=shown.length>0;$('detail').hidden=!shown.length;
+  group.replaceChildren();set('count',shown.length);
   for(const i of shown){
     const r=rows[i],button=document.createElement('button'),head=document.createElement('small'),state=document.createElement('b'),title=document.createElement('span');
     button.setAttribute('aria-current',String(i===index));button.dataset.index=i;
-    const status=checks[i]?.status||'';
-    state.className=style(status);state.textContent=status;
+    const check=checks[i];
+    state.className=check?.passed?'inrange':'outside';state.textContent=check?.reason||'';
     head.append(String(i+1).padStart(2,'0')+' / '+r.type,state);
     const spawn=r.note?.match(/\bspawn\s*#?\s*\d+[a-z]?\b/i)?.[0];
     title.textContent=r.title+(spawn?' · '+spawn:'')+(edits[i]?' *':'');button.title=r.note||r.title;
@@ -162,12 +180,23 @@ function list(){
     button.onclick=()=>busy('Rendering throw…',()=>select(i));
   }
   if(!shown.length)group.textContent='No matching throws.';
-  const all=checks.filter(Boolean),yes=all.filter(r=>r.status==='In range').length,no=all.filter(r=>r.status==='Outside').length;
-  set('summary',all.length+' of '+rows.length+' tested · '+yes+' in range · '+no+' outside'+(all.length-yes-no?' · '+(all.length-yes-no)+' unscored':''));
+  const all=checks.filter(Boolean),yes=all.filter(r=>r.passed).length;
+  set('summary',all.length+' of '+rows.length+' tested · '+yes+' passed · '+(all.length-yes)+' for review');
   const selected=group.querySelector('[aria-current=true]');
   if(selected&&(selected.offsetTop<group.scrollTop||selected.offsetTop+selected.offsetHeight>group.scrollTop+group.clientHeight))group.scrollTop=selected.offsetTop-group.clientHeight/2;
 }
-$('query').oninput=list;
+async function applyFilter(){
+  const ids=filtered();
+  if(ids.length&&!ids.includes(index))await select(ids[0]);else list();
+}
+for(const id of ['allRows','passes','review'])$(id).onclick=()=>busy('Updating list…',async()=>{
+  filterMode=id;await applyFilter();
+});
+let searchTimer;
+$('query').oninput=()=>{
+  list();clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{if(!working&&!filtered().includes(index))busy('Filtering…',applyFilter)},240);
+};
 function move(inc){
   const ids=filtered();if(!ids.length)return;
   const i=ids.indexOf(index);
@@ -196,7 +225,10 @@ async function select(i){
   for(const k of ['jump','crouch'])$(k).checked=row[k];
   movement();await render('test');
 }
-function dirty(){set('reason','Settings changed. Select Simulate to update the result.')}
+function dirty(){
+  set('reason','Settings changed. Select Simulate to update the result.');
+  set('verdict','Unsaved edits');$('verdict').className='outside';set('trials','');set('why','Showing the last simulated path.');
+}
 $('tune').oninput=dirty;
 $('tune').onsubmit=ev=>{
   ev.preventDefault();busy('Running simulation…',async()=>{
@@ -207,8 +239,8 @@ $('tune').onsubmit=ev=>{
 };
 $('reset').onclick=()=>busy('Restoring guide values…',()=>{delete edits[index];return select(index)});
 $('all').onclick=()=>busy('Testing all throws…',async()=>{
-  checks=await compute({op:'batch',rows:rows.map((r,i)=>edits[i]||r)});list();
-  return 'Tested all '+checks.length+' throws using their last simulated settings. * marks a custom release.';
+  checks=await compute({op:'audit',rows:rows.map((r,i)=>edits[i]||r)});await applyFilter();
+  return 'Tested '+checks.length+' throws. Only those that hit on every check pass. * marks a custom release.';
 });
 function reticle(){
   const c=$('aim').getContext('2d');
@@ -223,7 +255,10 @@ function reticle(){
   c.beginPath();c.arc(0,0,36,0,Math.PI*2);c.strokeStyle='#121519';c.lineWidth=5;c.stroke();
   c.strokeStyle='#ff69bf';c.lineWidth=2.8;c.stroke();c.restore();
 }
-let sideView=false;
+let sideView=false,spread=false;
+$('scatter').onclick=()=>{
+  spread=!spread;$('scatter').setAttribute('aria-pressed',String(spread));plan();
+};
 function switchView(side){
   sideView=side;
   $('overhead').setAttribute('aria-pressed',String(!side));
@@ -241,6 +276,7 @@ function plan(){
     const yaw=e.yaw*Math.PI/180;
     const along=p=>(p[0]-e.pos[0])*Math.cos(yaw)+(p[1]-e.pos[1])*Math.sin(yaw);
     const pts=[e.pos,...f.points];if(e.goal)pts.push(e.goal);
+    if(spread)for(const t of last.audit.trials)if(t.pos)pts.push(t.pos);
     const x=pts.map(along),z=pts.map(p=>p[2]);
     const lo=Math.min(...x),hi=Math.max(...x),bottom=Math.min(...z),top=Math.max(...z);
     scale=Math.min(680/Math.max(300,hi-lo),540/Math.max(200,top-bottom));
@@ -268,6 +304,19 @@ function plan(){
     const [x,y]=xy(p);c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#ffca76';c.strokeStyle='#121820';c.lineWidth=3;
     c.fillRect(-7,-7,14,14);c.strokeRect(-7,-7,14,14);c.restore();
   }
+  $('variations').hidden=!spread;
+  $('variations').replaceChildren();
+  if(spread){
+    if(!last.audit.trials.length)set('variations','No spread test for this throw. Check the setup and target.');
+    for(const [i,t] of last.audit.trials.entries()){
+      const pill=document.createElement('span');pill.className=t.hit?'inrange':'outside';
+      pill.textContent=t.label+' · '+(Number.isFinite(t.error)?t.error.toFixed(1)+' u':t.status);
+      $('variations').append(pill);
+      if(!i||!t.pos)continue;
+      c.beginPath();c.arc(...xy(t.pos),8,0,Math.PI*2);c.fillStyle=t.hit?'#bafd63':'#ffaf50';c.fill();
+      c.strokeStyle='#11191e';c.lineWidth=3;c.stroke();
+    }
+  }
   circle(e.pos,13);c.fillStyle='#c3fa63';c.fill();draw('#c3fa63',3);
   if(f.pos){
     const [x,y]=xy(f.pos);c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y);c.moveTo(x,y-15);c.lineTo(x,y+15);draw('#ff85cb',6);
@@ -276,11 +325,17 @@ function plan(){
 async function render(op){
   const row=current(),data=await compute({op,row,zoom,slice:Number($('slice').value)});
   const f=data.flight;
-  last={...data,first:data.first||last.first,above:data.above||last.above};
+  last={...data,audit:data.audit||last.audit,first:data.first||last.first,above:data.above||last.above};
   reticle();plan();
   for(const b of document.querySelectorAll('[data-zoom]'))b.setAttribute('aria-pressed',String(Number(b.dataset.zoom)===zoom));
   if(op!=='test')return;
-  checks[index]={status:f.status,error:f.error};
+  const audit=checks[index]=data.audit;
+  $('verdict').className=audit.passed?'inrange':'outside';set('verdict',audit.reason);
+  set('trials',audit.runs?audit.hits+' / '+audit.runs+' on target':'Unscored');
+  const message=audit.reason==='Sensitive'?audit.trials.find(t=>!t.hit).label+' missed. Select Spread for details.':audit.reason==='Manual setup'?'The instructions include a step the simulator cannot verify.':
+    audit.reason==='No target'?'A unique landing point is required.':audit.passed?'Worst offset '+audit.worst.toFixed(1)+' u · ±0.1°'+(row.move==='still'?'':' · ±1 tick'):
+    audit.status==='In range'?'Outside the 80 u auto-test limit.':'The original throw must land in range.';
+  set('why',message);
   set('title',row.title);set('type',row.type+' / '+(index+1)+' of '+rows.length+(edits[index]?' · Custom release':''));
   set('instructions',row.note||'Use the crosshair for aim. Review release settings before throwing.');
   set('result',f.status);$('result').className=style(f.status);
@@ -289,6 +344,7 @@ async function render(op){
     'Target radius '+row.radius+' u'+(row.defaultRadius?' (default).':'.'):'No unique destination in this guide. Path only.';
   set('reason',reason+(row.move!=='still'?' Movement timing is estimated. Adjust travel and speed below.':'')+' Check in CS2 practice.');
   set('positions',['Stand     '+coord(row.pos),'Endpoint  '+coord(f.pos),'Target    '+coord(row.goal)].join('\n'));
+  if(!filtered().includes(index)&&filtered().length)filterMode='allRows';
   list();
 }
 $('mark').onclick=()=>{marked=!marked;$('mark').setAttribute('aria-pressed',String(marked));reticle()};
@@ -298,4 +354,3 @@ for(const b of document.querySelectorAll('[data-zoom]'))b.onclick=()=>busy('Rend
 $('slice').oninput=()=>set('height',(+ $('slice').value>0?'+':'')+$('slice').value);
 $('slice').onchange=()=>busy('Updating cut height…',()=>render('slice'));
 if(!desktop&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-sample();

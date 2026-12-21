@@ -33,7 +33,7 @@ async function read(blob,start,len){
   check(start>=0&&len>0&&len<=96*MB&&start+len<=blob.size,'Map block is missing or too large.');
   return new Uint8Array(await blob.slice(start,start+len).arrayBuffer());
 }
-async function fromPackage(files){
+async function fromPackage(files,inspect=false){
   const names=new Map(files.map(f=>[f.name.toLowerCase(),f]));
   const roots=files.filter(f=>!/_\d{3}\.vpk$/i.test(f.name)||!names.has(f.name.toLowerCase().replace(/_\d{3}\.vpk$/,'_dir.vpk')));
   check(roots.length===1,'Select one map VPK. For split packages select its _dir file and numbered parts together.');
@@ -62,6 +62,8 @@ async function fromPackage(files){
       check(d.getUint16(at+16,true)===65535);at+=18;
       const parts=dir.split('/');
       if(name==='world_physics'&&parts[0]==='maps'&&['vmdl_c','vphys_c'].includes(ext)){
+        check(/^[a-z0-9_-]{1,96}$/.test(parts[1]||''),'Unsupported world name.');
+        if(inspect)return {name:parts[1]};
         const res=resource(index,pos,len,pre);
         const info=view(await read(res,0,16)),count=info.getUint32(12,true);
         const blocks=view(await read(res,8+info.getUint32(8,true),count*12));
@@ -140,7 +142,7 @@ function decode(bytes){
     check(done===raw);return out;
   }
   const a=v5?unpack(h(72),h(76)):unpack(h(48)+(h(20)===2?h(60):0),h(52)),b=v5?unpack(h(80),h(84)):a.subarray(0,h(48));
-  
+
   function lanes(buf,start,counts){
     const dv=view(buf),offsets=[],ends=[];
     for(const [i,n] of counts.entries()){
