@@ -1,0 +1,22 @@
+# Guide credits
+
+The ten main maps use adapted [CSAFAP guides and cheat sheets by .FNScence](https://github.com/FNScence/CSAFAP-config-package) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The viewer groups duplicate entries, marks aim and movement points on practice captures, and connects ordered throws to the original sheet cells. Thera also includes CSAFAP angles. The three additional Mirage Astralis approximations use [NartOutHere’s reference](https://www.youtube.com/watch?v=ZFCmgBm73BE).
+
+## Steam Workshop guides
+
+Map | Guide | Creator
+--- | --- | ---
+Cobblestone | [Cobblestone Essentials by CS2Tactics](https://steamcommunity.com/sharedfiles/filedetails/?id=3842350625) | CS2Tactics
+Italy | [Italy · Guides for utilities, boosts and spawn points](https://steamcommunity.com/sharedfiles/filedetails/?id=3532710091) | Mr. F
+Office | [Office · Guides for utilities, boosts and spawn points](https://steamcommunity.com/sharedfiles/filedetails/?id=3532710505) | Mr. F
+Poseidon | [POSEIDON UTILITY](https://steamcommunity.com/sharedfiles/filedetails/?id=3790464704) | Neroc
+El Dorado | [El Dorado · Mlody Utility](https://steamcommunity.com/sharedfiles/filedetails/?id=3792267306) | Mlody Utitity
+Thera | [Thera · Guides for utilities, boosts and spawn points](https://steamcommunity.com/sharedfiles/filedetails/?id=3745912053) | Mr. F
+Alpine | [Alpine BB](https://steamcommunity.com/sharedfiles/filedetails/?id=3699851977) | Trevor
+Basalt | [Basalt Utility Pack](https://steamcommunity.com/sharedfiles/filedetails/?id=3387024686) | AWood
+Fachwerk | [Fachwerk nades](https://steamcommunity.com/sharedfiles/filedetails/?id=3782963998) | фастран дробовик
+Grail | [(OUTDATED) de_grail - nade guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3440368279) | sludge
+Warden | [Warden Nades Dump by whatanoob](https://steamcommunity.com/sharedfiles/filedetails/?id=3655602703) | whatanoob
+Palais | [Some basic nades for Palais](https://steamcommunity.com/sharedfiles/filedetails/?id=3387337382) | MATHEMANN
+
+Map art includes [CS2 map icons](https://github.com/MurkyYT/cs2-map-icons). [Thera](https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565) is by FMPONE and MF_Kitten. Counter-Strike 2 and its game assets belong to Valve and their respective creators. Workshop content and screenshots retain their original rights. This is an unofficial, noncommercial reference.

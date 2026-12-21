@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-entry="spawns">
+  <head><script src="/maps.js"></script>
+<meta name="robots" content="noindex,follow,noimageindex"><meta name="referrer" content="no-referrer">
+    <meta charset="utf-8" />
+    <title>Throwline · CS2 utility</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="data.js"></script>
+    <script defer src="app.js"></script>
+  <link rel="stylesheet" href="/maps.css"><link rel="stylesheet" href="/offline.css"><script defer src="/offline.js"></script></head>
+  <body>
+    <div id="shell">
+      <header>
+        <div class="brand"><img src="mark.svg" width="36" height="36" alt="" />THROWLINE</div>
+        <button id="picker" title="Spawn picker (B)" aria-label="Spawn picker"><span data-icon="target"></span><span>Spawn picker</span></button>
+        <button id="qbutton" title="Quick sheets (Q)" aria-label="Quick sheets"><span data-icon="grid"></span><span>Quick sheets</span></button>
+        <div class="grow"></div>
+        <label class="search"
+          ><span data-icon="search"></span
+          ><input
+            id="query"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search current map"
+          /><kbd>/</kbd></label
+        >
+        <button id="originals" title="Original CSAFAP sheets for this map (R)" aria-label="Original sheets">
+          <span data-icon="layers"></span><span class="refLabel">Originals</span><span class="refNum"></span>
+        </button>
+        <button id="saved" title="Saved throws across maps (S)">
+          <span data-icon="star"></span>Saved<span id="savedCount"></span>
+        </button>
+        <button type="button" id="localCache" title="Local storage" aria-label="Local storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12m-5-5 5 5 5-5"/></svg><span>0/22</span></button><button class="iconBtn" id="help" aria-label="Help and shortcuts" title="Help and shortcuts (?)">
+          <span data-icon="help"></span>
+        </button>
+      </header>
+      <nav id="maps" aria-label="Choose a map"></nav>
+      <section class="bar" aria-label="Filters">
+        <div class="switch" id="mode"></div>
+        <div class="barSep"></div>
+        <div class="switch" id="side"></div>
+        <div class="barSep"></div>
+        <div class="types" id="types"></div>
+        <div class="grow"></div>
+        <button id="sheet" title="Compare available spawn throws (G)">
+          <span data-icon="grid"></span>Spawn sheet
+        </button>
+      </section>
+      <main>
+        <section class="pane directory">
+          <div class="paneHead" id="resultHead"></div>
+          <div id="results"></div>
+        </section>
+        <div class="middle">
+          <section class="pane mapPane">
+            <div class="paneHead">
+              <div id="point" class="switch"></div>
+              <div class="grow"></div>
+              <button id="level" title="Switch radar floor"></button>
+            </div>
+            <div id="radar">
+              <div id="world"></div>
+              <button id="terrain" title="Toggle textured map (M)">Terrain</button>
+              <button id="localLines" title="Show all local lines for this side, including boosts and jumps">Local lines</button>
+              <div class="zoomMap">
+                <button data-mapzoom="plus" aria-label="Zoom map in">+</button
+                ><button data-mapzoom="minus" aria-label="Zoom map out">−</button
+                ><button data-mapzoom="reset" title="Fit map" aria-label="Fit map">
+                  <span data-icon="fit"></span>
+                </button>
+              </div>
+            </div>
+            <div class="legend" id="legend"></div>
+          </section>
+          <section class="pane" id="position"></section>
+        </div>
+        <section class="pane detail" id="detail"></section>
+      </main>
+      <footer>
+        <span id="credit"></span><span class="grow"></span><span><kbd>←</kbd><kbd>→</kbd> Cycle</span
+        ><span><kbd>F</kbd> Enlarge</span><span><kbd>1–9</kbd> Spawn</span><span><kbd>?</kbd> Shortcuts</span>
+      </footer>
+    </div>
+    <dialog id="modal"><div id="overlay"></div></dialog>
+  <dialog id="localDetails" aria-labelledby="localTitle"><button type="button" id="localClose" aria-label="Close local storage">×</button><h2 id="localTitle">Local storage</h2><output aria-live="polite"></output><progress value="0" max="22" aria-label="Saved maps"></progress><p></p><section aria-label="Map downloads"></section><small>Offline maps include standard views and the 4× lens. HD loads online for the selected view. Favorites and settings stay in this browser. Clearing site data or running low on space can remove local copies.</small><button type="button" id="localToggle">Pause</button><button type="button" id="localClear" hidden>Remove maps</button></dialog></body>
+</html>

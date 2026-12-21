@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow,noimageindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Thera · Throwline</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/maps.css">
+  <link rel="stylesheet" href="/thera.css">
+  <script defer src="/maps.js"></script>
+  <script defer src="/thera.js"></script>
+<link rel="stylesheet" href="/offline.css"><script defer src="/offline.js"></script></head>
+<body data-current-map="thera">
+<div id="shell">
+  <header>
+    <a class="brand" href="/"><img src="/mark.svg" alt="" width="34" height="34">THROWLINE</a>
+    <a class="back" href="/" id="previous">‹ &nbsp; Back to viewer</a>
+    <a class="back" href="/thera/utility">Thera utility</a>
+    <div class="grow"></div>
+    <button id="export" title="Save all seven angles as a PNG">↓ &nbsp; PNG</button>
+    <button type="button" id="localCache" title="Local storage" aria-label="Local storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12m-5-5 5 5 5-5"/></svg><span>0/22</span></button>
+  </header>
+  <nav id="maps" aria-label="Choose a map"></nav>
+  <div class="subbar">
+    <h1>Thera</h1>
+    <div class="switch" id="views">
+      <button id="angles">CT smokes</button>
+      <button id="demos">Video guide</button>
+    </div>
+    <span id="summary"></span>
+  </div>
+  <div class="reference">
+    <section class="pane directory">
+      <div class="paneHead">Smoke angles <span>7</span></div>
+      <div class="targetList" id="choices"></div>
+      <div class="footnote">Numbers follow CSAFAP’s CT wheel. Top Mid and B Main have no spawn number in the config.</div>
+    </section>
+    <section class="pane location">
+      <div class="paneHead">Choose an area <span>Radar</span></div>
+      <div id="mapCanvas">
+        <img src="/thera/radar.webp" alt="Thera radar. CT spawn is north, A to the east and B to the west.">
+        <span class="ctMark">CT</span>
+        <button data-area="A" aria-label="A site">A</button>
+        <button data-area="Mid" aria-label="Mid">Mid</button>
+        <button data-area="B" aria-label="B site">B</button>
+      </div>
+      <div class="footnote">Area buttons filter the guide. Exact landings aren’t recorded.</div>
+    </section>
+    <section class="pane info" id="smoke">
+      <div class="scenic">
+        <div><small id="from"></small><h2 id="target"></h2></div>
+        <button id="star" type="button" aria-label="Save smoke"></button>
+      </div>
+      <div class="cardBody">
+        <div class="numbers">
+          <div><small>Pitch</small><strong id="pitch"></strong></div>
+          <div><small>Yaw</small><strong id="yaw"></strong></div>
+        </div>
+        <div class="practice">
+          <small>Practice console · aim only</small>
+          <div><input id="command" aria-label="Practice angle command" readonly spellcheck="false"><button id="copy">Copy</button></div>
+          <p id="note"></p>
+        </div>
+        <a id="clip" target="_blank" rel="noopener noreferrer"></a>
+        <p id="warning"></p>
+        <button id="link">Copy lineup link</button>
+        <input hidden id="url" aria-label="Lineup link" readonly>
+      </div>
+    </section>
+    <section class="pane video" id="video" hidden>
+      <div class="paneHead">CSAFAP video <div class="switch"><button id="T">T</button><button id="CT">CT</button></div></div>
+      <div class="chapters" id="chapters"></div>
+      <div class="footnote">Clips open on YouTube. The chapter list stays available offline.</div>
+    </section>
+  </div>
+  <div class="credits">Adapted from
+    <a href="https://github.com/FNScence/CSAFAP-config-package/tree/main/csafap/maps/thera" target="_blank" rel="noopener noreferrer">CSAFAP 3.24 · .FNScence</a>
+    (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>).
+    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565" target="_blank" rel="noopener noreferrer">Thera by FMPONE &amp; MF_Kitten</a> ·
+    <a href="https://github.com/MurkyYT/cs2-map-icons" target="_blank" rel="noopener noreferrer">Radar and map art archive</a>.
+    <span>1–5 &nbsp; Spawn &nbsp; / &nbsp; ← → &nbsp; Cycle &nbsp; / &nbsp; S &nbsp; Save</span>
+  </div>
+</div>
+<dialog id="localDetails" aria-labelledby="localTitle"><button type="button" id="localClose" aria-label="Close local storage">×</button><h2 id="localTitle">Local storage</h2><output aria-live="polite"></output><progress value="0" max="22" aria-label="Saved maps"></progress><p></p><section aria-label="Map downloads"></section><small>Offline maps include standard views and the 4× lens. HD loads online for the selected view. Favorites and settings stay in this browser. Clearing site data or running low on space can remove local copies.</small><button type="button" id="localToggle">Pause</button><button type="button" id="localClear" hidden>Remove maps</button></dialog></body>
+</html>

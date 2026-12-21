@@ -1,0 +1,58 @@
+/*
+  X-Robots-Tag: noindex, follow, noimageindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+/ancient/*
+  Cache-Control: public, max-age=604800
+/mirage/*
+  Cache-Control: public, max-age=604800
+/train/*
+  Cache-Control: public, max-age=604800
+/vertigo/*
+  Cache-Control: public, max-age=604800
+/cache/*
+  Cache-Control: public, max-age=604800
+/nuke/*
+  Cache-Control: public, max-age=604800
+/dust2/*
+  Cache-Control: public, max-age=604800
+/overpass/*
+  Cache-Control: public, max-age=604800
+/anubis/*
+  Cache-Control: public, max-age=604800
+/inferno/*
+  Cache-Control: public, max-age=604800
+/cbble/*
+  Cache-Control: public, max-age=604800
+/italy/*
+  Cache-Control: public, max-age=604800
+/office/*
+  Cache-Control: public, max-age=604800
+/poseidon/*
+  Cache-Control: public, max-age=604800
+/eldorado/*
+  Cache-Control: public, max-age=604800
+/theraguide/*
+  Cache-Control: public, max-age=604800
+/alpine/*
+  Cache-Control: public, max-age=604800
+/basalt/*
+  Cache-Control: public, max-age=604800
+/fachwerk/*
+  Cache-Control: public, max-age=604800
+/grail/*
+  Cache-Control: public, max-age=604800
+/warden/*
+  Cache-Control: public, max-age=604800
+/palais/*
+  Cache-Control: public, max-age=604800
+
+/hd/*
+  Cache-Control: public, max-age=604800
+
+/sw.js
+  Cache-Control: no-cache
+/offline/*
+  Cache-Control: no-store

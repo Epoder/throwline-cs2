@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><script src="/maps.js"></script>
+<meta name="robots" content="noindex,follow,noimageindex"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Throwline · Quick sheets</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="quick.css">
+<link rel="stylesheet" href="/offline.css"><script defer src="/offline.js"></script></head>
+<body>
+<header>
+<button id="backViewer" class="logo" title="Return to lineups (Q)" aria-label="Return to lineups (Q)"><img alt="" width="24" height="24" src="mark.svg">Lineups <kbd>Q</kbd></button>
+<div class="group"><button id="swap" title="Spawn picker (B)">Picker</button><select id="map" aria-label="Map"></select><button id="T" title="T side (T)">T</button><button id="CT" title="CT side (C)">CT</button></div>
+<div class="group page"><select id="kind" aria-label="Group sheets"></select>
+<button id="prev" title="Previous sheet (←)" aria-label="Previous sheet">‹</button><select id="page" aria-label="Choose sheet"></select><button id="next" title="Next sheet (→)" aria-label="Next sheet">›</button></div>
+<div class="group actions"><select id="layout" aria-label="Image orientation"><option value="auto">Auto fit</option><option value="wide">Wide</option><option value="tall">Tall</option></select>
+<button type="button" id="localCache" title="Local storage" aria-label="Local storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12m-5-5 5 5 5-5"/></svg><span>0/22</span></button><button id="download" title="Save this view as a PNG image">PNG</button></div>
+</header>
+<main id="view"><canvas id="board" width="1" height="1" role="img"></canvas></main>
+<footer><span id="count"></span><span id="hint"></span><div id="spawns"></div><button id="pair" hidden>See both throws</button><button id="mark" title="Hide or restore controls (H)">Hide controls</button></footer>
+<button id="restore" title="Show controls (H)">☰</button>
+<script src="quick-data.js"></script><script src="quick.js"></script><dialog id="localDetails" aria-labelledby="localTitle"><button type="button" id="localClose" aria-label="Close local storage">×</button><h2 id="localTitle">Local storage</h2><output aria-live="polite"></output><progress value="0" max="22" aria-label="Saved maps"></progress><p></p><section aria-label="Map downloads"></section><small>Offline maps include standard views and the 4× lens. HD loads online for the selected view. Favorites and settings stay in this browser. Clearing site data or running low on space can remove local copies.</small><button type="button" id="localToggle">Pause</button><button type="button" id="localClear" hidden>Remove maps</button></dialog></body></html>

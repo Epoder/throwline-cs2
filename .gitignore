@@ -1,0 +1,10 @@
+.wrangler/
+.env*
+*.log
+node_modules/
+__pycache__/
+desktop/
+*.pem
+*.key
+*.zip
+tests/*.png

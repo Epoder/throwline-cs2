@@ -1,0 +1,107 @@
+#shell{max-width:2100px;min-height:600px}
+a{color:inherit;text-decoration:none}
+header .back,#export,#copy,#link{display:inline-flex;align-items:center;justify-content:center;height:2.5rem;background:#1a222b;border:1px solid #364451;font-weight:650;font-size:.95rem;padding:0 .9rem;border-radius:7px;white-space:nowrap}
+header .back:hover,#export:hover,#copy:hover,#link:hover,.credits a:hover{color:var(--lime)}
+.subbar,.numbers,.practice div,.credits,.scenic,.chapters a,.targetList button{display:flex;align-items:center}
+.subbar{gap:1.35rem;margin:clamp(10px,1.9vh,22px) 0}
+.subbar h1{font-size:1.75rem;letter-spacing:-.03em}
+#summary,.paneHead>span{color:#aab8c5;font-size:.94rem;font-weight:500}
+.reference{flex:1;display:grid;grid-template-columns:minmax(222px,24fr) minmax(0,39fr) minmax(346px,37fr);gap:var(--gap);min-height:0}
+.pane{display:flex;flex-direction:column;min-width:0}
+.paneHead{font-weight:700;font-size:1.05rem}
+.directory,.info,.video,.chapters{overflow:auto;scrollbar-width:thin}
+.directory{order:0;grid-column:auto;grid-row:auto}
+.targetList{padding:.68rem;display:grid;gap:.44rem}
+.targetList button{width:100%;padding:.85rem .7rem;border:1px solid #2d363e;gap:.75rem;justify-content:flex-start;background:#1b2229;font-size:1.04rem}
+.targetList button strong{font-weight:650}
+.targetList button span{font-size:.92em;color:#aab7c5;margin-left:auto;font-variant-numeric:tabular-nums}
+.targetList button b{color:#8ac2ff;background:#21374e;border-radius:5px;width:2em;line-height:2em}
+.targetList button i{font-style:normal;color:#ffcb71}
+.targetList button[data-key=ct-mid]{margin-top:.7rem}
+.targetList button.on,.areaTabs button.on{background:#243022;border-color:#587343;color:var(--lime)}
+.targetList button:hover,.areaTabs button:hover{border-color:var(--lime)}
+.footnote{font-size:.95rem;color:#a9b5c2;line-height:1.45;margin-top:auto;padding:1rem 1.15rem;border-top:1px solid var(--edge)}
+.location{background:radial-gradient(ellipse at center,#1d2730,#10151b)}
+.location .paneHead,.location .footnote{background:#161b20}
+#mapCanvas{position:relative;width:min(100%,65vh);aspect-ratio:1;flex-shrink:0;margin:auto;align-self:center}
+#mapCanvas img{display:block;width:100%;height:100%;object-fit:contain}
+#mapCanvas button,.ctMark{position:absolute;transform:translate(-50%,-50%);border-radius:8px;font-size:1.2rem;font-weight:800;padding:.6em 1em;color:white;background:#141d29;border:1px solid #899eb6;box-shadow:0 3px 14px #0007}
+#mapCanvas button:hover,#mapCanvas button.on{background:var(--lime);color:#11200d;border-color:#eafeca}
+.ctMark{top:12%;left:53%;font-size:.95rem;padding:.3em .6em;border-color:#7bbfff;color:#8dc6ff}
+[data-area=A]{left:76%;top:41%}
+[data-area=B]{left:27%;top:59%}
+[data-area=Mid]{left:50%;top:52%}
+.scenic{padding:1.45rem;min-height:clamp(120px,24vh,360px);align-items:end;justify-content:space-between;gap:.5em;background:linear-gradient(180deg,#0d101309 0%,#10141810 28%,#101418da 90%,#161b20),url(/thera/cover-small.webp) center 48% / cover}
+.scenic h2{font-size:2rem;line-height:1.15;letter-spacing:-.035em;text-shadow:0 2px 6px #0009}
+.info small{display:block;color:#aab6c1;font-size:.85rem;letter-spacing:.085em;font-weight:720;text-transform:uppercase;margin-bottom:.3rem}
+.scenic small{color:#b6dbff;text-shadow:0 1px 5px #000}
+#star{font-size:1.75rem;height:1.8em;width:1.8em;flex-shrink:0;border:1px solid #56616b;background:#141c25cc;line-height:1}
+#star.on,#star:hover{color:var(--T)}
+.cardBody{padding:.25rem 1.35rem 1.2rem}
+.numbers{padding:.8rem 0 1rem;border-bottom:1px solid var(--edge);gap:1rem}
+.numbers div{flex:1}
+.numbers strong{font:650 clamp(16px,1.5vw,32px)/1.15 'Ubuntu Mono',monospace;letter-spacing:-.045em}
+.practice{margin:1rem 0 1.2rem}
+.practice div{gap:6px}
+.cardBody input{border-radius:6px;border:1px solid #323b44;background:#0d1318;padding:.6em .75em;min-width:0;width:100%;font:500 .96rem/1.3 monospace;color:#d4e4ee}
+.cardBody p{margin-top:.6rem;font-size:.96rem;line-height:1.45;color:#afbfcb}
+#clip{display:block;text-align:center;padding:.85rem .4rem;border-radius:7px;background:var(--lime);color:#162100;font-size:1rem;font-weight:700}
+#clip:hover{background:#d6ff96}
+#link{margin:1rem 0 .35rem}
+.chapters{padding:0 1rem;flex:1}
+.areaTabs{position:sticky;top:0;background:#161b20;display:flex;gap:.6em;padding:.9em 0}
+.areaTabs button{flex:1;padding:.64em;border:1px solid #374653;background:#1c252e}
+.chapters a{align-items:center;gap:1em;padding:1em .6em;border-bottom:1px solid var(--edge);font-size:1.02em;color:#bfd0de}
+.chapters a:hover{background:#222c36;color:white}
+.chapters span{flex:1}
+.chapters b{font-size:.95em;color:var(--lime);font-variant-numeric:tabular-nums}
+.credits{font-size:.87rem;line-height:1.5;display:block;padding:.92rem 0;color:#9badbe}
+.credits a{text-decoration:underline;text-underline-offset:2px}
+.credits span{float:right}
+@media(min-width:921px){
+ .location{container-type:size}
+ #mapCanvas{width:min(100cqw,100cqh - 9.5rem)}
+}
+@media(max-height:810px){
+ .targetList button{padding:.5rem}
+ .scenic{min-height:110px;padding:1rem}
+ .cardBody{padding:0 1rem .7em}
+ .practice,.numbers{margin:.5rem 0}
+ .numbers{padding:.3rem 0 .75rem}
+ .cardBody p{font-size:.92rem}
+}
+@media(max-width:920px){
+ .reference{grid-template-columns:minmax(205px,.84fr) minmax(298px,1.45fr);grid-template-rows:auto 1fr}
+ .location{grid-area:2/1}
+ .info,.video{grid-area:1/2/3/3;align-self:start}
+ .chapters{max-height:64vh}
+ .credits span{display:none}
+ .targetList button{padding:.5rem}
+ .footnote{padding:.65rem .8rem}
+}
+@media(max-width:600px){
+ .reference{display:flex;flex-direction:column}
+ .reference .pane{width:100%}
+ .location{order:3}
+ .targetList{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+ .targetList button{justify-content:center;grid-column:span 2;gap:.25rem;flex-direction:column;font-size:.96rem;padding:.35rem 0}
+ .targetList button[data-key=ct-mid],.targetList button[data-key=ct-b]{grid-column:span 5;margin:0}
+ .targetList button span,.targetList i,.targetList button:nth-last-child(-n+2) b,#summary,.directory .paneHead,.directory .footnote{display:none}
+ #shell header .brand{font-size:0}
+ #shell header .brand img{width:30px;height:30px}
+ #shell header #localCache span{display:none}
+ #shell header{gap:.4rem}
+ .scenic{min-height:105px;padding:1rem}
+ .cardBody{padding:.3rem .9rem}
+ #link{margin:.7rem 0}
+ .subbar{justify-content:space-between}
+}
+@media(min-width:921px) and (max-height:680px){
+ .scenic{min-height:84px;padding:.65rem 1rem}
+ .scenic h2{font-size:1.55rem}
+ .numbers{margin:0;padding:.45rem 0}
+ #link{margin:.5rem 0 0;height:2.1rem}
+ .cardBody p{margin-top:.4rem}
+ .targetList button{padding:.32rem}
+ .footnote{padding:.6rem 1rem}
+}

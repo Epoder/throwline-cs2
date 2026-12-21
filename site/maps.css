@@ -1,0 +1,36 @@
+#maps{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr)) minmax(7.6em,.89fr);gap:clamp(4px,.54vw,12px)}
+#maps button{min-width:0;padding:0 .62em .61em}
+#maps #moreMaps{display:flex;align-items:center;justify-content:center;flex-direction:column-reverse;gap:.22em;padding:0;background:#192126;color:#d4e0ea;font-size:.94rem;border:1px solid #35414a}
+#maps #moreMaps::before{display:none}
+#maps #moreMaps b{font-size:1.26em;font-weight:650;line-height:1;color:#c3fa63}
+#maps #moreMaps:hover{border-color:#c3fa63;color:white}
+#maps button:focus-visible{outline:2px solid #c3fa63;outline-offset:-3px}
+@media(max-width:1180px){
+ #maps{overflow-x:auto;scrollbar-width:thin;grid-template-columns:repeat(var(--count),minmax(79px,1fr)) 84px}
+ #maps button{font-size:.95rem;padding:0 .5em .6em}
+ #maps #moreMaps{position:sticky;right:0;box-shadow:-4px 0 7px #0d101388;font-size:.88rem}
+}
+@media(max-height:700px){#maps #moreMaps{gap:0}}
+
+#maps.expanded{overflow-x:auto;scrollbar-width:thin;grid-template-columns:repeat(var(--count),minmax(clamp(93px,7vw,114px),1fr)) minmax(94px,.92fr);scrollbar-color:#445460 transparent;scroll-padding-right:100px}
+#maps.expanded button{font-size:clamp(12px,.85vw,16px);padding-inline:.43em}
+#maps.expanded #moreMaps{position:sticky;right:0;box-shadow:-5px 0 8px #0e1319cc;z-index:3}
+#maps.expanded [data-workshop]::after{content:"Workshop";position:absolute;inset:5px auto auto 5px;text-shadow:none;background:#0b141ee6;color:#cde2ef;font-weight:650;font-size:10px;line-height:1.55;border-radius:4px;padding:0 .45em;height:auto;width:auto}
+#maps.expanded [data-workshop="Wingman"]::after{content:"Wingman";color:#92dcff}
+#maps.expanded [data-workshop="Former Wingman"]::after{content:"Past Wingman";color:#f3d9a7}
+#maps.expanded [data-workshop="Former Competitive"]::after{content:"Past pool";color:#f3d9a7}
+#theraAngles{white-space:nowrap;color:#c3fa63}
+#maps.expanded [data-workshop].on::after{color:#c3fa63}
+#maps.expanded [data-map="cbble"] span{letter-spacing:-.03em}
+.sideTag.Any{background:#374451;color:#d4e4ee}
+.workshopLink,.archSheet a{color:#a7dfef;text-decoration:none}
+.workshopLink:hover,.archSheet a:hover{color:#c3fa63;text-decoration:underline}
+.cap .workshopLink{white-space:nowrap;letter-spacing:.02em}
+#credit .workshopLink{color:inherit}
+.archSheet{display:grid;justify-items:center;gap:12px;padding:10px 12px 18px;font-size:14px;color:#a6bbc9}
+.archSheet img{max-width:100%;max-height:calc(100vh - 220px);width:auto}
+.archSheet nav{display:flex;gap:.45rem}
+.archSheet nav button{min-width:3rem;height:2.6rem;justify-content:center;align-items:center;padding:0 .7rem}
+.archSheet nav button.on{color:#c3fa63}
+#maps[data-pool="1"]~.bar #mode button:only-child{color:#c3fa63}
+@media(max-height:650px){#maps.expanded [data-workshop]::after{font-size:9px;top:3px}}
